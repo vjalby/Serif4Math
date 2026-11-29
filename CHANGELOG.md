@@ -18,7 +18,7 @@ First public version.
 
 - Loads `unicode-math` and the two fonts; `\mathcal` in chancery, `\mathscr` in roundhand.
 - Defines the commands of the added symbols, whatever the loading order of `amssymb` or `mathtools`.
-- Option `text`: Source Serif 4 as the text font too.
+- Option `text`: Source Serif 4 as the text font too (italic found under its TeX Live name, `SourceSerif4-RegularIt.otf`, or its Adobe name, `SourceSerif4-It.otf`).
 - Stops with a clear error under pdfLaTeX.
 
 ## 0.01–0.09 (2026-11-29)

@@ -32,12 +32,13 @@
 \PassOptionsToPackage{warnings-off={mathtools-colon}}{unicode-math}
 \RequirePackage{unicode-math}
 \if@serifiv@text
-  \setmainfont{SourceSerif4}[
-    Extension      = .otf,
-    UprightFont    = *-Regular,
-    ItalicFont     = *-It,
-    BoldFont       = *-Bold,
-    BoldItalicFont = *-BoldIt]
+  % The italic is SourceSerif4-RegularIt.otf in TeX Live and
+  % SourceSerif4-It.otf in the Adobe release: use the one that exists.
+  \IfFontExistsTF{SourceSerif4-RegularIt.otf}
+    {\setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
+       ItalicFont=*-RegularIt, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]}
+    {\setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
+       ItalicFont=*-It, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]}
 \fi
 % \boldmath uses Serif4Math-Bold.otf.
 \setmathfont{Serif4Math-Regular.otf}[BoldFont=Serif4Math-Bold.otf]

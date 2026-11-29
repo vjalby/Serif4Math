@@ -18,3 +18,5 @@ latex/*.pdf
 # RStudio / Positron project data
 .Rproj.user/
 *.Rproj
+.Rhistory
+.RData

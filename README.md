@@ -36,7 +36,7 @@ The font also contains a few symbols that are missing or unencoded in STIX Two M
 
 Copy `Serif4Math-Regular.otf` and `Serif4Math-Bold.otf` (in `fonts/`) to a `fonts/opentype/` folder of your texmf tree, for instance `~/texmf/fonts/opentype/` (`~/Library/texmf/` on macOS), and `serif4math.sty` (in `latex/`) to a `tex/latex/` folder of the same tree. With LuaLaTeX, run `luaotfload-tool --update` once.
 
-The `text` option also needs Source Serif 4 (files `SourceSerif4-Regular.otf`, `-It`, `-Bold`, `-BoldIt`), available from [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif).
+The `text` option also needs Source Serif 4: `SourceSerif4-Regular.otf`, `-Bold`, `-BoldIt`, and the italic, `SourceSerif4-RegularIt.otf` (TeX Live) or `SourceSerif4-It.otf` (Adobe release). It is included in TeX Live, and also available from [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif).
 
 ## Usage
 
@@ -133,7 +133,7 @@ Serif4Math/
 The source fonts are not part of the repository. Put them in `build/sources/`:
 
 - `STIXTwoMath-Regular.otf` 2.13, from [stipub/stixfonts](https://github.com/stipub/stixfonts);
-- the twelve Source Serif 4 4.005 files above (Text, SmText and Caption optical sizes; Regular, It, Bold, BoldIt), from [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif).
+- the twelve Source Serif 4 4.005 files above (Text, SmText and Caption optical sizes; Regular, It, Bold, BoldIt), from [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif). The script uses the Adobe file names: if your italics are named `…-RegularIt.otf` (as in TeX Live), rename them `…-It.otf`.
 
 ### Building
 
