@@ -1,0 +1,283 @@
+# Serif4Math
+
+Serif4Math is an OpenType math font that adapts **STIX Two Math** to the **Source Serif 4** family. It is meant for documents set in Source Serif 4 with LuaLaTeX (or XeLaTeX) and `unicode-math`.
+
+## Quick start
+
+You only need three files:
+
+| File | Where to put it |
+|---|---|
+| [`fonts/Serif4Math-Regular.otf`](fonts/Serif4Math-Regular.otf) | a `fonts/opentype/` folder of your texmf tree |
+| [`fonts/Serif4Math-Bold.otf`](fonts/Serif4Math-Bold.otf) | the same folder |
+| [`latex/serif4math.sty`](latex/serif4math.sty) | a `tex/latex/` folder of your texmf tree |
+
+Then, in your document:
+
+```latex
+\usepackage[text]{serif4math}   % [text]: Source Serif 4 as the text font too
+```
+
+[`latex/serif4math-example.tex`](latex/serif4math-example.tex) is a minimal example. Everything else in this repository (`build/`) is only needed to rebuild the font.
+
+The font keeps all of STIX Two Math (symbols, delimiters, operators, Greek, script, fraktur, blackboard bold, sans serif, monospace) and replaces the serif Latin letters with those of Source Serif 4:
+
+- math italic (`\symit`, the default for letters), with ı, ȷ, ℓ, ℏ and ħ;
+- upright (`\symup`), bold (`\symbfup`, `\symbf`) and bold italic (`\symbfit`);
+- the digits, bold digits and common punctuation.
+
+The Source Serif 4 letters come with their optical sizes: SmText for subscripts and Caption for second-level subscripts (`ssty` variants). The spacing has been tuned for Source Serif: side bearings of the italic letters, italic corrections, cut-ins for the subscripts of V, W and Y, and the positions of subscripts, superscripts, fractions and radical indices.
+
+There are two weights. `Serif4Math-Bold.otf` is used by `\boldmath`. It uses Source Serif 4 Bold for the letters and the real STIX bold glyphs where they exist (Greek, script, fraktur), and emboldens the other STIX symbols.
+
+The font also contains a few symbols that are missing or unencoded in STIX Two Math. The `serif4math` package gives them their usual names (see below).
+
+## Installation
+
+Copy `Serif4Math-Regular.otf` and `Serif4Math-Bold.otf` (in `fonts/`) to a `fonts/opentype/` folder of your texmf tree, for instance `~/texmf/fonts/opentype/` (`~/Library/texmf/` on macOS), and `serif4math.sty` (in `latex/`) to a `tex/latex/` folder of the same tree. With LuaLaTeX, run `luaotfload-tool --update` once.
+
+The `text` option also needs Source Serif 4 (files `SourceSerif4-Regular.otf`, `-It`, `-Bold`, `-BoldIt`), available from [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif).
+
+## Usage
+
+```latex
+\documentclass{article}
+\usepackage{amsmath}            % optional, before serif4math
+\usepackage[text]{serif4math}
+\begin{document}
+Let $x_n \coloneq 1/n$. Then $\mathcal{L} \ne \mathscr{L}$ and $A \varsubsetneq B$.
+\end{document}
+```
+
+`serif4math` loads `unicode-math` and sets Serif4Math as the math font. The only option is `text`, which also sets Source Serif 4 as the main text font. Without it, the text font is left to your own `\setmainfont`.
+
+To pass options to `unicode-math` (for instance `math-style=ISO`), load it before `serif4math`:
+
+```latex
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage{serif4math}
+```
+
+`latex/serif4math-example.tex` is a minimal document, and `latex/serif4math-test.tex` is a test page that shows every alphabet and added symbol, in normal and bold math.
+
+### Script and calligraphic
+
+Like STIX Two Math, Serif4Math has two styles for the script letters: **roundhand** (default) and **chancery** (stylistic set `ss01`). The package uses chancery for `\mathcal` and roundhand for `\mathscr`.
+
+### Added commands
+
+The package defines the following commands. They are set at `\begin{document}`, so they override any earlier definition (from `amssymb` or `mathtools`, for instance) whatever the loading order.
+
+| Commands | Symbols |
+|---|---|
+| `\lvertneqq` `\gvertneqq` `\varsubsetneq` `\varsupsetneq` `\varsubsetneqq` `\varsupsetneqq` | `amssymb` variants with a vertical stroke |
+| `\shortmid` `\nshortmid` `\shortparallel` `\nshortparallel` | short bars |
+| `\nleqslant` `\ngeqslant` `\nleqq` `\ngeqq` `\npreceq` `\nsucceq` `\nsubseteqq` `\nsupseteqq` | negated relations |
+| `\coloneq` `\Coloneq` `\eqcolon` `\Eqcolon` (and the `qq` forms) | ≔ ⩴ ≕ =∷ |
+| `\colondash` `\Colondash` `\dashcolon` `\Dashcolon` | :− ∷− −: −∷ |
+| `\colonapprox` `\Colonapprox` `\colonsim` `\Colonsim` | :≈ ∷≈ :∼ ∷∼ |
+| `\approxcolon` `\Approxcolon` `\simcolon` `\Simcolon` `\dblcolon` | ≈: ≈∷ ∼: ∼∷ ∷ |
+
+Each colon symbol is a single glyph, so the colons are correctly centred on the math axis. The symbol ≝ (`\eqdef`) is set with the bars of STIX and "def" in Source Serif 4 Caption.
+
+### amsmath and mathtools
+
+`serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`.
+
+## Building the font
+
+The font is built from STIX Two Math 2.13 and Source Serif 4 (4.005) with a Python script based on fontTools. The same script produces two files:
+
+| File | Command |
+|---|---|
+| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 10` |
+| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 10 bold` |
+
+The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 0.NN") and the CFF. The second argument, `bold`, selects the bold weight.
+
+### Requirements
+
+- Python 3.10 or later (tested with 3.13).
+- Python packages:
+
+  ```sh
+  pip install fonttools cffsubr skia-pathops opentype-sanitizer
+  ```
+
+  - `fonttools`: reads and writes the font (required);
+  - `cffsubr`: CFF subroutinization. Without it, the font is written unsubroutinized, which makes it larger but still valid;
+  - `skia-pathops`: emboldens the STIX glyphs, **required for the Bold**;
+  - `opentype-sanitizer`: OTS validation (optional, see Checking).
+
+### Files
+
+```
+Serif4Math/
+├── fonts/                    the fonts: Serif4Math-Regular.otf, Serif4Math-Bold.otf
+├── latex/                    serif4math.sty, serif4math-example.tex, serif4math-test.tex
+├── build/
+│   ├── build.py              the build script
+│   ├── geom.py               ink at a given height (for MathKern)
+│   ├── top_accent.json       accent attachment of the italic letters
+│   ├── out/                  build reports: build-report-<Style>.json
+│   └── sources/              source fonts (not in the repository, see below)
+│       ├── STIXTwoMath-Regular.otf
+│       ├── SourceSerif4-{Regular,It,Bold,BoldIt}.otf
+│       ├── SourceSerif4SmText-{Regular,It,Bold,BoldIt}.otf     -> ssty 1 variants
+│       └── SourceSerif4Caption-{Regular,It,Bold,BoldIt}.otf    -> ssty 2 variants
+├── CHANGELOG.md              changes, version by version
+├── OFL.txt                   font licence
+└── README.md                 this file
+```
+
+The source fonts are not part of the repository. Put them in `build/sources/`:
+
+- `STIXTwoMath-Regular.otf` 2.13, from [stipub/stixfonts](https://github.com/stipub/stixfonts);
+- the twelve Source Serif 4 4.005 files above (Text, SmText and Caption optical sizes; Regular, It, Bold, BoldIt), from [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif).
+
+### Building
+
+```sh
+python3 build/build.py 10          # Regular
+python3 build/build.py 10 bold     # Bold
+```
+
+Each build takes about fifteen seconds. It writes the font to `fonts/` and a report to `build/out/build-report-<Style>.json`. The report lists the replaced code points, the modified MATH constants, the italic corrections and the MathKern values.
+
+For a new version:
+
+1. change the values (see What to change where);
+2. build with the next number;
+3. check it (see Checking);
+4. update the version in `latex/serif4math.sty` and add an entry to `CHANGELOG.md`.
+
+The script is deterministic: rebuilding the same version gives the same font content (identical `ttx` dump), apart from the modification date (`head.modified`) and the checksum.
+
+### Checking
+
+OTS validation:
+
+```sh
+python3 -c "import ots; print(ots.sanitize('fonts/Serif4Math-Bold.otf', '/dev/null', capture_output=True).returncode)"
+```
+
+`0` means the font is valid.
+
+Then install the font (see Installation) and compile `latex/serif4math-test.tex` with LuaLaTeX. If an older version of the font is still being used, run `luaotfload-tool --cache=erase`.
+
+`serif4math.sty` loads the font with these lines:
+
+```latex
+\setmathfont{Serif4Math-Regular.otf}[BoldFont=Serif4Math-Bold.otf]
+\setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1, BoldFont=Serif4Math-Bold.otf]
+```
+
+To check visually which glyphs come from Source Serif, add this line after them, with the Source Serif glyphs coloured:
+
+```latex
+\setmathfont{Serif4Math-Regular.otf}[
+  range={it/{latin,Latin},up/{latin,Latin,num},bfup/{latin,Latin,num},bfit/{latin,Latin},
+    \imath,\jmath,\ell,"0127,"210F,`.,\mathcomma,\mathsemicolon,\mathexclam,\mathquestion,
+    \mathpercent,\mathoctothorpe,\mathdollar,\mathampersand,\mathatsign,
+    \mathsterling,\mathyen,\mathsection,\mathparagraph,\euro,\dagger,\ddagger},
+  Color=0000FF, BoldFont=Serif4Math-Bold.otf]
+```
+
+`serif4math-test.tex` shows the widths (boxes), accents, subscripts and superscripts of `\symit`, `\symup`, `\symbfup`, `\symbfit` and the bold digits, the script letters and the added symbols, in normal and `\boldmath` modes.
+
+### What to change where (in build.py)
+
+All adjustable values are at the top of the script.
+
+#### Glyphs taken from Source Serif 4
+
+- `IT_MAP`: glyphs from SourceSerif4-It (BoldIt in the Bold) and the math code points they replace (U+1D434–1D467, ℎ, ı, ȷ, ℓ, ħ). Glyphs `S4it.*`.
+- `UP_CHARS`: digits and punctuation from SourceSerif4-Regular (Bold in the Bold).
+- `UP_LATIN` (v10): `\symup`, i.e. A–Z, a–z (U+0041…, U+0061…) and upright ı and ȷ, from SourceSerif4-Regular (Bold in the Bold). Glyphs `S4up.*`.
+- `BFUP` (v10): `\symbfup` (U+1D400…) and the bold digits (U+1D7CE…), from SourceSerif4-Bold. Glyphs `S4bf.*` in the Regular; in the Bold they are the `S4up.*` glyphs.
+- `BFIT` (v10): `\symbfit` (U+1D468…), from SourceSerif4-BoldIt. Glyphs `S4bfit.*` in the Regular; in the Bold they are the `S4it.*` glyphs.
+- All of them have their ssty variants (SmText, Caption). Their MATH metrics:
+  - **upright and bold upright:** Source widths, without side bearings. Accents attach at the centre of the ink. The italic correction equals the right overhang when it reaches 10 units, which in practice only happens for f.
+  - **bold italic:** the `MATHWIDTH` side bearings of the italic and the italic-correction formula of the italic (`ITALIC_ALLOWANCE`). The accent attachment is the one measured on the italic × BoldIt width / It width. V, W and Y get MathKern.
+- Everything else comes from STIX: Greek, `\symscr`, `\symfrak`, `\symbb`, `\symsf` (Source Sans designs), `\symtt`.
+
+#### Side bearings (equivalent of the `mathwidth` and `commawidth` features)
+
+- `MATHWIDTH`: left and right side bearings added to the italic, in units per 1000.
+- `COMMAWIDTH`: the same for the comma, semicolon and exclamation mark.
+
+#### Italic correction
+
+- `ITALIC_ALLOWANCE` (20): the correction is `max(0, xmax − width + 20)`, computed on the Source glyph before the side bearings. This is the luaotfload computation (`itlc`), checked with `\fbox` measurements.
+
+#### Subscripts of V, W, Y (MathKern)
+
+- `KERN_LETTERS`: letters concerned.
+- `KERN_BANDS`: height bands where the ink is measured.
+- `KERN_CLEARANCE` (140): white space kept between the ink and the subscript. Smaller values tuck the subscript in further.
+
+#### MATH constants
+
+- `MATH_CONSTANTS`: (fontTools name, factor, group). Each STIX constant is multiplied by the factor: smaller accent base height, lower subscripts and higher superscripts, tighter fractions, more room around radical indices.
+- Bold only: `RULE_CONSTANTS` get `+EMBOLDEN` (thickness of the fraction rule, radical rule and bars).
+
+#### Accents
+
+- `build/top_accent.json`: accent attachment point for each italic letter, in units of the Source Serif 4 It glyph. The Bold and the bold italic use the same value, scaled by bold width / Regular width.
+
+#### Bold
+
+- `EMBOLDEN` (24): thickness added to the STIX glyphs, in units (12 on each side). 24 matches the fontspec setting `AutoFakeBold=2.4`. Source Bold strokes are about 30 to 40 units thicker than the Regular ones, so raising this to 28–30 brings the STIX symbols closer to the weight of Source Bold.
+- `EMBOLDEN_MITER` (4): miter limit of the joins. Beyond it the corner is bevelled, to avoid spikes on very sharp angles.
+- The advance widths of the STIX glyphs do not change (as with fake bold).
+- `BOLD_MAP`: code points that, in the Bold, point to the **real STIX bold glyphs** instead of an emboldened glyph:
+  - upright Greek (U+0391…, ∇, ∂, ϵ ϑ ϰ ϕ ϱ ϖ, Ϝ ϝ) goes to bold (U+1D6A8…);
+  - italic Greek (U+1D6E2…) goes to bold italic (U+1D71C…);
+  - `\mathscr` goes to bold script (U+1D4D0…), and `\mathfrak` to bold fraktur (U+1D56C…).
+
+  The letters of these alphabets that live in Letterlike Symbols (ℬ, ℰ, ℱ, ℋ, ℐ, ℒ, ℳ, ℛ, ℯ, ℊ, ℴ; ℭ, ℌ, ℑ, ℜ, ℨ) are listed in `SCR_HOLES` and `FRAK_HOLES`. These glyphs keep their own italic corrections and accent attachments. STIX has no ssty variants for them, so these bold alphabets have no optical sizes.
+- `BOLD_RANGES`: blocks whose STIX glyphs are already bold (`\mathbf`, `\mathbfit`, `\mathbfscr`, `\mathbffrak`, bold sans, bold digits). They are never emboldened.
+
+#### Added glyphs
+
+- `AMS_EXTRAS`: unencoded STIX glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`…), encoded at U+E400–E409.
+- `COLON_GLYPHS`: mathtools colon symbols (≥ 2022), precomposed at U+E410–E41C with the geometry of the STIX ≔ (`build_colon_glyph`).
+- The commands for both are defined in `latex/serif4math.sty`.
+- ≝ (U+225D, glyph `uni225D.s4`): STIX bars and "def" in SourceSerif4Caption (Regular or Bold). Settings: `DEF_SCALE` (0.45, size of "def") and `TRACK` (−20, letter spacing, in `main()`).
+
+#### Script: \mathscr and \mathcal
+
+Unicode has only one script alphabet (U+1D49C…), shared by `\symscr` and `\symcal`. STIX has two styles for it:
+
+- by default, **roundhand**: the English thick-and-thin style, the one of `\mathscr`;
+- in ss01, **chancery**: the calligraphic style, the one of `\mathcal`.
+
+This is the Unicode convention (variation sequences FE00 chancery / FE01 roundhand). Since v09, Serif4Math keeps this STIX setting: the cmap gives the roundhand, and the STIX ss01 feature gives the chancery (ssty and bold script included). STIX ss01 only affects the script alphabet.
+
+- `\symcal` and `\symscr` are only different if a `range={cal,bfcal}` line is added. unicode-math treats `cal` as a synonym of `scr` as long as no font is assigned to it ("with the STIX fonts we want to use the alternate alphabet", in `um-code-alphabets.dtx`). A `range={scr,bfscr}` line is not enough, because `cal` follows it.
+- In `serif4math.sty`, `range={cal,bfcal}, StylisticSet=1` sends `\symcal`/`\mathcal` to the chancery (ss01), and `\symscr`/`\mathscr` keeps the roundhand (default).
+- `FREEZE_SS01` (False): when True, the chancery (ss01) is frozen in the cmap as in v01–v08, and an `ss19` feature (`add_ss19()`) is added to get the roundhand back.
+
+#### Names
+
+- `FAMILY`, `PSNAME`, `FULLNAME`, and the `recs` dictionary of the `name` table (copyright, OFL licence, description).
+
+### What the script does, in order
+
+1. Loads STIX Two Math and the six Source Serif 4 fonts of the chosen weight (plus Bold and BoldIt for the Regular's bold alphabets).
+2. Adds the Source glyphs (italic, upright, bold, bold italic, digits, punctuation; three sizes each) with their side bearings. They are named `S4it.*`, `S4up.*`, `S4bf.*`, `S4bfit.*`, and the optical sizes are `.ssty` / `.ssty2`.
+3. Keeps the STIX ss01 as it is (the chancery script stays optional). If `FREEZE_SS01` is True, it freezes it instead and adds `ss19`.
+4. Adds the `ssty` variants of the Source glyphs.
+5. Bold: points Greek, script and fraktur to the real STIX bold glyphs.
+6. Encodes the unencoded amssymb glyphs, then builds the colons and ≝.
+7. Bold: emboldens the other STIX glyphs (skia-pathops: union of the glyph and its stroked outline).
+8. Updates the CFF, the cmap and GDEF, then the MATH table (constants, accent attachment, italic corrections, MathKern), the `name` table, OS/2 and `head`.
+9. Saves, then subroutinizes with cffsubr.
+
+The STIX glyph order is kept, and the new glyphs are appended at the end.
+
+## Licence
+
+The fonts are licensed under the SIL Open Font License 1.1: see [OFL.txt](OFL.txt). Serif4Math is a Modified Version of STIX Two Math (Reserved Font Name "TM Math") and Source Serif 4 (Reserved Font Name "Source"), so it uses neither name. The package `serif4math.sty` is distributed under the LaTeX Project Public License 1.3c.
+
+Copyright 2026 The Serif4Math Authors. STIX Two Math: Copyright 2001–2021 The STIX Fonts Project Authors. Source Serif 4: Copyright 2014–2023 Adobe.

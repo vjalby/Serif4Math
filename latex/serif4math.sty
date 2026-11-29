@@ -1,0 +1,99 @@
+%% serif4math.sty
+%% Serif4Math: STIX Two Math adapted to the Source Serif 4 family.
+%% Loads unicode-math with Serif4Math-Regular.otf / Serif4Math-Bold.otf and
+%% defines the commands of the symbols added to the font.
+%% Engine: LuaLaTeX (tested) or XeLaTeX.
+%% Licence: LaTeX Project Public License 1.3c (the fonts: SIL OFL 1.1).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{serif4math}[2026/11/29 v0.10 STIX Two Math adapted to Source Serif 4]
+%
+% Engine check: OpenType math needs LuaTeX or XeTeX.
+\ifdefined\directlua\else\ifdefined\XeTeXversion\else
+  \PackageError{serif4math}{LuaLaTeX or XeLaTeX required}{%
+    Serif4Math is an OpenType math font: compile with lualatex
+    (recommended) or xelatex, not with pdflatex.}%
+  \expandafter\expandafter\expandafter\endinput
+\fi\fi
+%
+%------------------ Options ------------------%
+%
+% text : also use Source Serif 4 as the main text font.
+% Without it, the text font is left to the document.
+\newif\if@serifiv@text
+\DeclareOption{text}{\@serifiv@texttrue}
+\DeclareOption*{\PackageWarning{serif4math}{Unknown option `\CurrentOption'}}
+\ProcessOptions\relax
+%
+%------------------ Math font ------------------%
+%
+% The colon commands below replace the ones of mathtools, so the unicode-math
+% warning about them is not needed. Options passed by the user to
+% unicode-math (loaded before this package) are kept.
+\PassOptionsToPackage{warnings-off={mathtools-colon}}{unicode-math}
+\RequirePackage{unicode-math}
+\if@serifiv@text
+  \setmainfont{SourceSerif4}[
+    Extension      = .otf,
+    UprightFont    = *-Regular,
+    ItalicFont     = *-It,
+    BoldFont       = *-Bold,
+    BoldItalicFont = *-BoldIt]
+\fi
+% \boldmath uses Serif4Math-Bold.otf.
+\setmathfont{Serif4Math-Regular.otf}[BoldFont=Serif4Math-Bold.otf]
+% Script (STIX setting): default = roundhand, ss01 = chancery.
+% \mathcal/\symcal in chancery (ss01), \mathscr/\symscr in roundhand (default).
+% range={cal,bfcal} is needed: without it, cal follows scr in unicode-math.
+\setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1,
+  BoldFont=Serif4Math-Bold.otf]
+%
+%------------------ Added symbols ------------------%
+%
+% All definitions are made at \begin{document}, after those of unicode-math,
+% amssymb and mathtools, so they win whatever the loading order.
+\AtBeginDocument{%
+  % amssymb variants: STIX glyphs without a Unicode code point,
+  % encoded by Serif4Math at U+E400-E409
+  \Umathchardef\lvertneqq      = 3 \symsymbols "E400 \relax
+  \Umathchardef\gvertneqq      = 3 \symsymbols "E401 \relax
+  \Umathchardef\varsubsetneq   = 3 \symsymbols "E402 \relax
+  \Umathchardef\varsupsetneq   = 3 \symsymbols "E403 \relax
+  \Umathchardef\varsubsetneqq  = 3 \symsymbols "E404 \relax
+  \Umathchardef\varsupsetneqq  = 3 \symsymbols "E405 \relax
+  \Umathchardef\shortmid       = 3 \symsymbols "E406 \relax
+  \Umathchardef\nshortmid      = 3 \symsymbols "E407 \relax
+  \Umathchardef\shortparallel  = 3 \symsymbols "E408 \relax
+  \Umathchardef\nshortparallel = 3 \symsymbols "E409 \relax
+  % negated relations of STIX Two Math (STIX private use code points)
+  \Umathchardef\nleqslant      = 3 \symsymbols "E010 \relax
+  \Umathchardef\ngeqslant      = 3 \symsymbols "E00F \relax
+  \Umathchardef\nleqq          = 3 \symsymbols "E011 \relax
+  \Umathchardef\ngeqq          = 3 \symsymbols "E00E \relax
+  \Umathchardef\npreceq        = 3 \symsymbols "E04B \relax
+  \Umathchardef\nsucceq        = 3 \symsymbols "E04F \relax
+  \Umathchardef\nsubseteqq     = 3 \symsymbols "E016 \relax
+  \Umathchardef\nsupseteqq     = 3 \symsymbols "E018 \relax
+  % colon symbols (mathtools names), one glyph each, U+E410-E41C
+  \Umathchardef\coloneq        = 3 \symsymbols "2254 \relax % :=
+  \Umathchardef\coloneqq       = 3 \symsymbols "2254 \relax % :=
+  \Umathchardef\Coloneq        = 3 \symsymbols "2A74 \relax % ::=
+  \Umathchardef\Coloneqq       = 3 \symsymbols "2A74 \relax % ::=
+  \Umathchardef\eqcolon        = 3 \symsymbols "2255 \relax % =:
+  \Umathchardef\eqqcolon       = 3 \symsymbols "2255 \relax % =:
+  \Umathchardef\Eqcolon        = 3 \symsymbols "E414 \relax % =::
+  \Umathchardef\Eqqcolon       = 3 \symsymbols "E414 \relax % =::
+  \Umathchardef\colondash      = 3 \symsymbols "E410 \relax % :-
+  \Umathchardef\Colondash      = 3 \symsymbols "E411 \relax % ::-
+  \Umathchardef\dashcolon      = 3 \symsymbols "E412 \relax % -:
+  \Umathchardef\Dashcolon      = 3 \symsymbols "E413 \relax % -::
+  \Umathchardef\colonapprox    = 3 \symsymbols "E415 \relax % :approx
+  \Umathchardef\Colonapprox    = 3 \symsymbols "E416 \relax % ::approx
+  \Umathchardef\colonsim       = 3 \symsymbols "E417 \relax % :sim
+  \Umathchardef\Colonsim       = 3 \symsymbols "E418 \relax % ::sim
+  \Umathchardef\approxcolon    = 3 \symsymbols "E419 \relax % approx:
+  \Umathchardef\Approxcolon    = 3 \symsymbols "E41B \relax % approx::
+  \Umathchardef\simcolon       = 3 \symsymbols "E41A \relax % sim:
+  \Umathchardef\Simcolon       = 3 \symsymbols "E41C \relax % sim::
+  \Umathchardef\dblcolon       = 3 \symsymbols "2237 \relax % ::
+}
+\endinput
