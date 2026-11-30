@@ -84,6 +84,54 @@ Each colon symbol is a single glyph, so the colons are correctly centred on the 
 
 `serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`.
 
+## Changes to STIX Two Math
+
+Serif4Math is STIX Two Math 2.13 with the following changes. Everything not listed here is unchanged.
+
+**Glyphs replaced by Source Serif 4** (with their SmText and Caption optical sizes as `ssty` variants)
+
+- math italic A–Z, a–z (U+1D434–1D467, ℎ U+210E), dotless ı ȷ (U+1D6A4–1D6A5), ℓ (U+2113), ℏ and ħ (U+210F, U+0127);
+- upright A–Z, a–z, ı, ȷ (U+0041…, U+0061…, U+0131, U+0237);
+- bold A–Z, a–z (U+1D400–1D433) and bold digits (U+1D7CE–1D7D7);
+- bold italic A–Z, a–z (U+1D468–1D49B);
+- digits and the punctuation `. , ; ! ? % # $ & @ £ ¥ § ¶ € † ‡`.
+
+The italic letters get extra side bearings, italic corrections, accent positions and, for V, W and Y, cut-ins for subscripts (MathKern).
+
+**MATH constants** (STIX value → Serif4Math value, in units per 1000)
+
+| Constant | STIX | Serif4Math | Factor |
+|---|---|---|---|
+| AccentBaseHeight | 480 | 456 | ×0.95 |
+| SubscriptShiftDown | 210 | 241 | ×1.15 |
+| SubscriptBaselineDropMin | 160 | 184 | ×1.15 |
+| SuperscriptShiftUp | 360 | 414 | ×1.15 |
+| SuperscriptBaselineDropMax | 230 | 264 | ×1.15 |
+| SuperscriptShiftUpCramped | 252 | 290 | ×1.15 |
+| FractionNumeratorShiftUp | 585 | 497 | ×0.85 |
+| FractionDenominatorShiftDown | 585 | 439 | ×0.75 |
+| FractionNumDisplayStyleGapMin | 150 | 300 | ×2 |
+| FractionDenomDisplayStyleGapMin | 150 | 300 | ×2 |
+| RadicalDegreeBottomRaisePercent | 55 | 63 | ×1.15 |
+| RadicalKernBeforeDegree | 65 | 98 | ×1.5 |
+| RadicalKernAfterDegree | −335 | −502 | ×1.5 |
+
+In short: lower subscripts and higher superscripts, text-style fractions closer to the fraction bar with more room in display style, and a radical index set higher, with more space before it and tucked further over the radical sign.
+
+**Bold weight only**
+
+- The STIX glyphs that are not already bold are emboldened by 24 units (12 on each side); their advance widths are unchanged.
+- Greek, script and fraktur use the real STIX bold glyphs instead.
+- Fraction rule, radical rule, overbar and underbar thickness: 68 → 92 (+24).
+
+**Added glyphs**
+
+- U+E400–E409: `amssymb` variants that STIX has only as unencoded glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`…);
+- U+E410–E41C: colon symbols precomposed as single glyphs (`\colondash`, `\Colonapprox`…);
+- ≝ (U+225D) redrawn with the STIX bars and "def" in Source Serif 4 Caption.
+
+**Not changed**: the glyph order, the script styles (roundhand by default, chancery in `ss01`), and all other glyphs, metrics and constants.
+
 ## Building the font
 
 The font is built from STIX Two Math 2.13 and Source Serif 4 (4.005) with a Python script based on fontTools. The same script produces two files:

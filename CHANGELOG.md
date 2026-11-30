@@ -9,7 +9,8 @@ First public version.
 - STIX Two Math 2.13, with the Latin letters, digits and common punctuation of Source Serif 4 (4.005):
   math italic (`\symit`, with ı, ȷ, ℓ, ℏ, ħ), upright (`\symup`), bold (`\symbfup`), bold italic (`\symbfit`) and bold digits.
 - Source Serif 4 optical sizes for subscripts: SmText (first level) and Caption (second level), as `ssty` variants.
-- Spacing tuned for Source Serif: side bearings and italic corrections of the italic letters, cut-ins for the subscripts of V, W and Y, positions of subscripts, superscripts, fractions and radical indices.
+- Spacing tuned for Source Serif: side bearings and italic corrections of the italic letters, cut-ins for the subscripts of V, W and Y.
+- Modified STIX MATH constants: lower subscripts and higher superscripts, text-style fractions closer to the bar and more room in display style, radical index higher, with more space before it and tucked further over the radical sign (values in the README, “Changes to STIX Two Math”).
 - Bold weight for `\boldmath`: Source Serif 4 Bold and Bold Italic, real STIX bold glyphs for Greek, script and fraktur, other STIX symbols emboldened.
 - Script letters as in STIX: roundhand by default, chancery in stylistic set `ss01`.
 - Added glyphs: the `amssymb` variants missing from STIX's encoding (`\lvertneqq`, `\varsubsetneq`, `\shortmid`…), the mathtools colon symbols as single glyphs, and ≝ with "def" in Source Serif 4.

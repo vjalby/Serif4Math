@@ -7,7 +7,8 @@ Electronics Engineers, Inc. Source is a trademark of Adobe in the United
 States and/or other countries.
 
 Serif4Math is a Modified Version of STIX Two Math and Source Serif 4. It does
-not use the Reserved Font Names "TM Math" or "Source".
+not use the Reserved Font Names "TM Math" or "Source". The changes made to
+STIX Two Math are listed in README.md ("Changes to STIX Two Math").
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
