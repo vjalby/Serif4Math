@@ -36,7 +36,7 @@ The font also contains a few symbols that are missing or unencoded in STIX Two M
 
 Copy `Serif4Math-Regular.otf` and `Serif4Math-Bold.otf` (in `fonts/`) to a `fonts/opentype/` folder of your texmf tree, for instance `~/texmf/fonts/opentype/` (`~/Library/texmf/` on macOS), and `serif4math.sty` (in `latex/`) to a `tex/latex/` folder of the same tree. With LuaLaTeX, run `luaotfload-tool --update` once.
 
-The `text` option also needs Source Serif 4: `SourceSerif4-Regular.otf`, `-Bold`, `-BoldIt`, and the italic, `SourceSerif4-RegularIt.otf` (TeX Live) or `SourceSerif4-It.otf` (Adobe release). It is included in TeX Live, and also available from [adobe-fonts/source-serif](https://github.com/adobe-fonts/source-serif).
+The `text` option also needs Source Serif 4 as included in TeX Live: `SourceSerif4-Regular.otf`, `-RegularIt`, `-Bold` and `-BoldIt`.
 
 ## Usage
 
@@ -49,7 +49,7 @@ Let $x_n \coloneq 1/n$. Then $\mathcal{L} \ne \mathscr{L}$ and $A \varsubsetneq 
 \end{document}
 ```
 
-`serif4math` loads `unicode-math` and sets Serif4Math as the math font. The only option is `text`, which also sets Source Serif 4 as the main text font. Without it, the text font is left to your own `\setmainfont`.
+`serif4math` loads `unicode-math` and sets Serif4Math as the math font. The only option is `text`, which also sets Source Serif 4 as the main text font, in normal and bold math. Without it, the text font is left to your own `\setmainfont` (see below).
 
 To pass options to `unicode-math` (for instance `math-style=ISO`), load it before `serif4math`:
 
@@ -59,6 +59,25 @@ To pass options to `unicode-math` (for instance `math-style=ISO`), load it befor
 ```
 
 `latex/serif4math-example.tex` is a minimal document, and `latex/serif4math-test.tex` is a test page that shows every alphabet and added symbol, in normal and bold math.
+
+### Another text font
+
+Without the `text` option, set your text font **after** `serif4math`, with `\setboldmathrm` for bold math:
+
+```latex
+\usepackage{serif4math}
+\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular,
+  ItalicFont=*-italic, BoldFont=*-bold, BoldItalicFont=*-bolditalic]
+\setboldmathrm{texgyrepagella}[Extension=.otf, UprightFont=*-bold,
+  ItalicFont=*-bolditalic, BoldFont=*-bold, BoldItalicFont=*-bolditalic]
+```
+
+`\setboldmathrm` takes the bold faces of the text font: `UprightFont` for bold `\mathrm`, `ItalicFont` for bold `\mathit`, `BoldFont` for bold `\mathbf`.
+
+This concerns the text alphabets of math, `\mathrm`, `\mathit`, `\mathbf` and the operators (`\sin`, `\operatorname`), not the math letters. Both points come from `unicode-math` and `fontspec`, not from the font:
+
+- `\setmainfont` placed **before** `serif4math` (or `unicode-math`): with LuaLaTeX, the text alphabets of math lose their ligatures, kerning and font features (`Numbers=OldStyle`, for instance). If you cannot move it, repeat the same `\setmainfont` after the package.
+- Without `\setboldmathrm` (after the package), `\boldmath` sets these alphabets in Computer Modern: `unicode-math` defines them for normal math only.
 
 ### Script and calligraphic
 

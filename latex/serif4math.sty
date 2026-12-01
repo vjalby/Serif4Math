@@ -5,15 +5,11 @@
 %% Engine: LuaLaTeX (tested) or XeLaTeX.
 %% Licence: LaTeX Project Public License 1.3c (the fonts: SIL OFL 1.1).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{serif4math}[2026/11/29 v0.10 STIX Two Math adapted to Source Serif 4]
+\ProvidesPackage{serif4math}[2026/12/01 v0.11 STIX Two Math adapted to Source Serif 4]
 %
-% Engine check: OpenType math needs LuaTeX or XeTeX.
-\ifdefined\directlua\else\ifdefined\XeTeXversion\else
-  \PackageError{serif4math}{LuaLaTeX or XeLaTeX required}{%
-    Serif4Math is an OpenType math font: compile with lualatex
-    (recommended) or xelatex, not with pdflatex.}%
-  \expandafter\expandafter\expandafter\endinput
-\fi\fi
+% Engine check: OpenType math needs LuaTeX or XeTeX (stops otherwise).
+\RequirePackage{iftex}[2019/10/24]
+\RequireTUTeX
 %
 %------------------ Options ------------------%
 %
@@ -32,21 +28,27 @@
 \PassOptionsToPackage{warnings-off={mathtools-colon}}{unicode-math}
 \RequirePackage{unicode-math}
 \if@serifiv@text
-  % The italic is SourceSerif4-RegularIt.otf in TeX Live and
-  % SourceSerif4-It.otf in the Adobe release: use the one that exists.
-  \IfFontExistsTF{SourceSerif4-RegularIt.otf}
-    {\setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
-       ItalicFont=*-RegularIt, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]}
-    {\setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
-       ItalicFont=*-It, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]}
+  % Source Serif 4 as included in TeX Live (file names of TeX Live).
+  \setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
+    ItalicFont=*-RegularIt, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
 \fi
-% \boldmath uses Serif4Math-Bold.otf.
-\setmathfont{Serif4Math-Regular.otf}[BoldFont=Serif4Math-Bold.otf]
+% \boldmath uses Serif4Math-Bold.otf. version=bold (rather than BoldFont)
+% gives the bold font its own optical sizes (ssty) in subscripts.
+\setmathfont{Serif4Math-Regular.otf}
+\setmathfont{Serif4Math-Bold.otf}[version=bold]
 % Script (STIX setting): default = roundhand, ss01 = chancery.
 % \mathcal/\symcal in chancery (ss01), \mathscr/\symscr in roundhand (default).
 % range={cal,bfcal} is needed: without it, cal follows scr in unicode-math.
+% BoldFont, not version=bold: unicode-math cannot combine version and range.
 \setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1,
   BoldFont=Serif4Math-Bold.otf]
+% Text alphabets (\mathrm, \mathit, \mathbf, operators) of \boldmath:
+% unicode-math sets them for the normal math version only. This must come
+% after the \setmathfont lines, which reset them in the bold version.
+\if@serifiv@text
+  \setboldmathrm{SourceSerif4}[Extension=.otf, UprightFont=*-Bold,
+    ItalicFont=*-BoldIt, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\fi
 %
 %------------------ Added symbols ------------------%
 %

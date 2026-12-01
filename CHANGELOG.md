@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.11 (2026-12-01)
+
+**Fonts**: unchanged (still 0.10).
+
+**Package** (`serif4math.sty`)
+
+- `\boldmath` now uses the optical sizes of `Serif4Math-Bold.otf`: subscripts and second-level subscripts take the SmText and Caption Bold designs, as in normal math, instead of the reduced Bold design. The bold font is set with `version=bold` rather than `BoldFont`, which only gave optical sizes to the regular font.
+- Option `text`: in `\boldmath`, `\mathrm`, `\mathbf` and the operators (`\sin`, `\operatorname`) are set in Source Serif 4 Bold and `\mathit` in Bold Italic. They were in Computer Modern bold.
+- Option `text`: Source Serif 4 is loaded under its TeX Live file names only (`SourceSerif4-RegularIt.otf` for the italic).
+- Engine check with `iftex` (`\RequireTUTeX`): under pdfLaTeX, compilation stops at once with a short message.
+
+**Documentation**
+
+- README, new section “Another text font”: without the `text` option, load `serif4math`, then `\setmainfont` and `\setboldmathrm`, and why.
+
 ## 0.10 (2026-11-29)
 
 First public version.
