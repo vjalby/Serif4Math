@@ -1,0 +1,108 @@
+% Test page for Serif4Math: the glyphs taken from Source Serif 4.
+%   Default math letters (math italic), digits, \symup, \symbfup, \symbfit:
+%   advance widths, accents, subscripts and superscripts (optical sizes),
+%   cut-ins and italic corrections. Compile with lualatex (or xelatex).
+%   Everything is shown in normal math, then with \boldmath.
+% The other alphabets and the added symbols: serif4math-test-alphabets.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[text]{serif4math}
+% Sans serif and monospace of the Source family, for \textsf, \texttt and the
+% text alphabets \mathsf, \mathtt (the package sets only the main font).
+% FakeStretch narrows Source Code Pro, so the command names fit the lines.
+\setsansfont{SourceSans3}[Extension=.otf, Scale=MatchLowercase,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\setmonofont{SourceCodePro}[Extension=.otf, Scale=MatchLowercase, FakeStretch=0.9,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\setlength\fboxsep{0pt}
+\setlength\fboxrule{0.1pt}
+\setlength\parindent{0pt}
+\setlength\parskip{4pt}
+\raggedright
+
+\ExplSyntaxOn
+% #1: alphabet command (empty for the default letters); #2: characters.
+% Items are separated by breakable glue, so long lines break.
+% boxes: advance width of each character
+\NewDocumentCommand \Boxes { m m }
+  { \exp_args:No \tl_map_inline:nn {#2} { \fbox{$#1{##1}$}\hskip 2pt plus 1pt } }
+% accents: hat, tilde, bar, dot, vector
+\NewDocumentCommand \Accents { m m }
+  { \exp_args:No \tl_map_inline:nn {#2}
+      { $\hat{#1{##1}}\,\tilde{#1{##1}}\,\bar{#1{##1}}\,\dot{#1{##1}}\,\vec{#1{##1}}$
+        \hskip 1em plus 0.5em } }
+% wide accents
+\NewDocumentCommand \Wide { m m }
+  { \exp_args:No \tl_map_inline:nn {#2}
+      { $\widehat{#1{##1}}\,\widetilde{#1{##1}}$\hskip 1em plus 0.5em } }
+% subscripts and superscripts (\sb and \sp: under \ExplSyntaxOn, _ is a letter)
+\NewDocumentCommand \Subs { m m }
+  { \exp_args:No \tl_map_inline:nn {#2}
+      { $#1{##1}\sb{i}\sp{2}\,#1{##1}\sb{1}\,#1{##1}\sp{n}\,#1{##1}'\sb{1}$
+        \hskip 1em plus 0.5em } }
+\ExplSyntaxOff
+
+\newcommand\Up{ABCDEFGHIJKLMNOPQRSTUVWXYZ}
+\newcommand\Lo{abcdefghijklmnopqrstuvwxyz}
+\newcommand\Dig{0123456789}
+\newcommand\Name[1]{\texttt{#1}\par}
+
+\newcommand\Page[1]{%
+\section*{#1}
+
+\subsection*{Default letters (math italic) and digits}
+\Name{\$A\$}
+\Boxes{}{\Up}\par \Boxes{}{\Lo}\par \Boxes{}{\Dig}\par
+\Boxes{}{\imath\jmath\ell\hbar\hslash}\par
+\Accents{}{\Up}\par \Accents{}{\Lo}\par
+\Accents{}{\imath\jmath}\par
+\Subs{}{\Up}\par \Subs{}{\Lo}\par
+Optical sizes (nested scripts):
+$x_{i_j}$\quad $a_{n_k}$\quad $x^{a^b}$\quad $e^{x^2}$\quad
+$A_{B_C}$\quad $T_{i_1 i_2}^{j_1 j_2}$\quad $2^{2^n}$\quad $10^{-3}$\par
+Primes: $f'$\quad $f''$\quad $f'_1$\quad $A'$\quad $A''_n$\quad $x'^2$\par
+Cut-ins and italic corrections:
+$V_1$\quad $W_n$\quad $Y_k$\quad $P_1$\quad $T_1$\quad $F_1$\quad
+$f^2$\quad $f(x)$\quad $[f]$\quad $\{f\}$\quad $f/g$\quad $V^2_1$\quad $W^2_n$\par
+Digits: $123$\quad $0{,}5$\quad $3.14$\quad $10^{23}$\quad $x_{12}$\par
+
+\subsection*{\texttt{\string\symup}}
+\Boxes\symup{\Up}\par \Boxes\symup{\Lo}\par
+\Accents\symup{\Up}\par \Accents\symup{\Lo}\par
+\Subs\symup{\Up}\par \Subs\symup{\Lo}\par
+\texttt{\string\mathrm} (text font, for comparison):\par
+\Boxes\mathrm{\Up}\par \Boxes\mathrm{\Lo}\par
+
+\subsection*{\texttt{\string\symbfup} and bold digits}
+\Boxes\symbfup{\Up}\par \Boxes\symbfup{\Lo}\par \Boxes\symbfup{\Dig}\par
+\Accents\symbfup{\Up}\par \Accents\symbfup{\Lo}\par
+\Subs\symbfup{\Up}\par \Subs\symbfup{\Lo}\par
+
+\subsection*{\texttt{\string\symbfit}}
+\Boxes\symbfit{\Up}\par \Boxes\symbfit{\Lo}\par
+\Accents\symbfit{\Up}\par \Accents\symbfit{\Lo}\par
+\Subs\symbfit{\Up}\par \Subs\symbfit{\Lo}\par
+
+\subsection*{Wide accents}
+\Wide{}{AMWafgw}\par \Wide\symup{AMWafgw}\par
+\Wide\symbfup{AMWafgw}\par \Wide\symbfit{AMWafgw}\par
+
+\subsection*{In context}
+$\int_0^1 f(x)\,\symup{d}x$\quad $\symup{e}^{\symup{i}\pi}+1=0$\quad
+$\symup{f}(x)+\symup{f}'(x)$\quad $\symbf{f}(\symbf{x})$\quad $\symup{T}_{\symup{f}}$\par
+$\symbfup{M}^{-1}\symbfup{v} = \symbfup{0}$\quad $\symbfup{1}_n$\quad
+$\symbfup{A}^{\mathsf{T}}\symbfup{A}$\quad $\symbfit{x}_i\cdot\symbfit{y}_j$\quad
+$\symbfit{V}_1+\symbfit{W}_n+\symbfit{Y}_k$\quad $(\symbfit{f})$\quad $[\symbfit{j}]$\par
+$\displaystyle \frac{\symup{d}y}{\symup{d}x}$\quad $\displaystyle \sqrt{\symbfup{x}^2+\symbfit{y}^2}$\quad
+$\displaystyle \sqrt[3]{x}$\quad $\displaystyle \sum_{\symbfit{k}\in\symbfup{K}} a_{\symbfit{k}}$\quad
+$\displaystyle \lim_{n\to\infty} \Bigl(1+\frac{1}{n}\Bigr)^{n}$\par
+}
+
+\begin{document}
+\Page{Normal math}
+\clearpage
+\boldmath
+\Page{\texttt{\string\boldmath}}
+\end{document}

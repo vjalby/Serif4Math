@@ -58,7 +58,7 @@ To pass options to `unicode-math` (for instance `math-style=ISO`), load it befor
 \usepackage{serif4math}
 ```
 
-`latex/serif4math-example.tex` is a minimal document, and `latex/serif4math-test.tex` is a test page that shows every alphabet and added symbol, in normal and bold math.
+`latex/serif4math-example.tex` is a minimal document. Two test documents show everything in normal and bold math: `latex/serif4math-test-latin.tex`, the glyphs taken from Source Serif 4 (widths, accents, subscripts and superscripts), and `latex/serif4math-test-alphabets.tex`, the other alphabets, the text and symbol alphabets, and the added symbols.
 
 ### Another text font
 
@@ -85,23 +85,28 @@ Like STIX Two Math, Serif4Math has two styles for the script letters: **roundhan
 
 ### Added commands
 
-The package defines the following commands. They are set at `\begin{document}`, so they override any earlier definition (from `amssymb` or `mathtools`, for instance) whatever the loading order.
+The package defines the following commands. They are set at `\begin{document}`, so they override any earlier definition of the same names (by `mathtools`, `amssymb` or `latexsym`, for instance).
 
 | Commands | Symbols |
 |---|---|
 | `\lvertneqq` `\gvertneqq` `\varsubsetneq` `\varsupsetneq` `\varsubsetneqq` `\varsupsetneqq` | `amssymb` variants with a vertical stroke |
 | `\shortmid` `\nshortmid` `\shortparallel` `\nshortparallel` | short bars |
+| `\smallsetminus` | small set minus, the STIX glyph (`unicode-math` builds it with `\rotatebox`, which needs `graphicx`) |
 | `\nleqslant` `\ngeqslant` `\nleqq` `\ngeqq` `\npreceq` `\nsucceq` `\nsubseteqq` `\nsupseteqq` | negated relations |
 | `\coloneq` `\Coloneq` `\eqcolon` `\Eqcolon` (and the `qq` forms) | ≔ ⩴ ≕ =∷ |
 | `\colondash` `\Colondash` `\dashcolon` `\Dashcolon` | :− ∷− −: −∷ |
 | `\colonapprox` `\Colonapprox` `\colonsim` `\Colonsim` | :≈ ∷≈ :∼ ∷∼ |
 | `\approxcolon` `\Approxcolon` `\simcolon` `\Simcolon` `\dblcolon` | ≈: ≈∷ ∼: ∼∷ ∷ |
+| `\square` `\blacksquare` `\lozenge` `\blacklozenge` `\circledS` `\circledR` `\centerdot` `\doublecap` `\doublecup` `\circlearrowleft` `\circlearrowright` `\restriction` `\dashrightarrow` (`\dasharrow`) `\dashleftarrow` `\thicksim` `\thickapprox` `\varpropto` `\doteqdot` `\llless` `\gggtr` `\ntriangleleft` `\ntriangleright` `\smallfrown` `\smallsmile` | `amssymb` names that `unicode-math` does not define: □ ■ ◊ ⧫ Ⓢ Ⓡ ⬝ ⋒ ⋓ ↺ ↻ ↾ ⇢ ⇠ ∼ ≈ ∝ ≑ ⋘ ⋙ ⋪ ⋫ ⌢ ⌣ |
+| `\Box` `\Diamond` `\lhd` `\rhd` `\unlhd` `\unrhd` `\leadsto` | `latexsym` names: □ ◇ ⊲ ⊳ ⊴ ⊵ ⤳ |
 
 Each colon symbol is a single glyph, so the colons are correctly centred on the math axis. The symbol ≝ (`\eqdef`) is set with the bars of STIX and "def" in Source Serif 4 Caption.
 
-### amsmath and mathtools
+### amsmath, mathtools, amssymb and latexsym
 
 `serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`.
+
+`amssymb` and `latexsym` are not needed: `unicode-math` provides their symbols, and `serif4math` defines the names it lacks (`\square`, `\lozenge`, `\Box`, `\lhd`…, see the table above) with Serif4Math glyphs. Loaded before `serif4math`, `amssymb` is harmless, and a warning says it is not needed. Requested after `serif4math` (directly or by another package), it is not loaded, with a warning: it would otherwise stop with errors (``Command `\eth' already defined``).
 
 ## Changes to STIX Two Math
 
@@ -145,7 +150,7 @@ In short: lower subscripts and higher superscripts, text-style fractions closer 
 
 **Added glyphs**
 
-- U+E400–E409: `amssymb` variants that STIX has only as unencoded glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`…);
+- U+E400–E40A: `amssymb` variants that STIX has only as unencoded glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`, `\smallsetminus`…);
 - U+E410–E41C: colon symbols precomposed as single glyphs (`\colondash`, `\Colonapprox`…);
 - ≝ (U+225D) redrawn with the STIX bars and "def" in Source Serif 4 Caption.
 
@@ -157,8 +162,8 @@ The font is built from STIX Two Math 2.13 and Source Serif 4 (4.005) with a Pyth
 
 | File | Command |
 |---|---|
-| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 10` |
-| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 10 bold` |
+| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 12` |
+| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 12 bold` |
 
 The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 0.NN") and the CFF. The second argument, `bold`, selects the bold weight.
 
@@ -181,7 +186,7 @@ The first argument is the version number. It goes into `head.fontRevision`, name
 ```
 Serif4Math/
 ├── fonts/                    the fonts: Serif4Math-Regular.otf, Serif4Math-Bold.otf
-├── latex/                    serif4math.sty, serif4math-example.tex, serif4math-test.tex
+├── latex/                    serif4math.sty, serif4math-example.tex, serif4math-test-*.tex
 ├── build/
 │   ├── build.py              the build script
 │   ├── geom.py               ink at a given height (for MathKern)
@@ -205,8 +210,8 @@ The source fonts are not part of the repository. Put them in `build/sources/`:
 ### Building
 
 ```sh
-python3 build/build.py 10          # Regular
-python3 build/build.py 10 bold     # Bold
+python3 build/build.py 12          # Regular
+python3 build/build.py 12 bold     # Bold
 ```
 
 Each build takes about fifteen seconds. It writes the font to `fonts/` and a report to `build/out/build-report-<Style>.json`. The report lists the replaced code points, the modified MATH constants, the italic corrections and the MathKern values.
@@ -230,7 +235,7 @@ python3 -c "import ots; print(ots.sanitize('fonts/Serif4Math-Bold.otf', '/dev/nu
 
 `0` means the font is valid.
 
-Then install the font (see Installation) and compile `latex/serif4math-test.tex` with LuaLaTeX. If an older version of the font is still being used, run `luaotfload-tool --cache=erase`.
+Then install the font (see Installation) and compile `latex/serif4math-test-latin.tex` and `latex/serif4math-test-alphabets.tex` with LuaLaTeX. If an older version of the font is still being used, run `luaotfload-tool --cache=erase`.
 
 `serif4math.sty` loads the font with these lines:
 
@@ -250,7 +255,7 @@ To check visually which glyphs come from Source Serif, add this line after them,
   Color=0000FF, BoldFont=Serif4Math-Bold.otf]
 ```
 
-`serif4math-test.tex` shows the widths (boxes), accents, subscripts and superscripts of `\symit`, `\symup`, `\symbfup`, `\symbfit` and the bold digits, the script letters and the added symbols, in normal and `\boldmath` modes.
+`serif4math-test-latin.tex` shows the widths (boxes), accents, subscripts and superscripts of the default letters, the digits, `\symup`, `\symbfup`, `\symbfit` and the bold digits, with nested scripts (optical sizes), cut-ins and italic corrections. `serif4math-test-alphabets.tex` shows the STIX alphabets, the text and symbol alphabets, and the added symbols grouped by origin. Both are in normal and `\boldmath` modes.
 
 ### What to change where (in build.py)
 
@@ -307,7 +312,7 @@ All adjustable values are at the top of the script.
 
 #### Added glyphs
 
-- `AMS_EXTRAS`: unencoded STIX glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`…), encoded at U+E400–E409.
+- `AMS_EXTRAS`: unencoded STIX glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`…), encoded at U+E400–E40A.
 - `COLON_GLYPHS`: mathtools colon symbols (≥ 2022), precomposed at U+E410–E41C with the geometry of the STIX ≔ (`build_colon_glyph`).
 - The commands for both are defined in `latex/serif4math.sty`.
 - ≝ (U+225D, glyph `uni225D.s4`): STIX bars and "def" in SourceSerif4Caption (Regular or Bold). Settings: `DEF_SCALE` (0.45, size of "def") and `TRACK` (−20, letter spacing, in `main()`).

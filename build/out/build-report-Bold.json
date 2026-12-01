@@ -488,6 +488,7 @@
   "U+E407": "uni2224.var (\\nshortmid)",
   "U+E408": "uni2225.var (\\shortparallel)",
   "U+E409": "uni2226.var (\\nshortparallel)",
+  "U+E40A": "uni2216.var (\\smallsetminus)",
   "U+E410": "colon.colondash (\\colondash = :-)",
   "U+E411": "colon.Colondash (\\Colondash = ::-)",
   "U+E412": "colon.dashcolon (\\dashcolon = -:)",

@@ -73,6 +73,7 @@ AMS_EXTRAS = [  # (command, STIX glyph, Serif4Math code point)
     ('varsubsetneqq', 'uni2ACB.var', 0xE404), ('varsupsetneqq', 'uni2ACC.var', 0xE405),
     ('shortmid', 'uni2223.var', 0xE406), ('nshortmid', 'uni2224.var', 0xE407),
     ('shortparallel', 'uni2225.var', 0xE408), ('nshortparallel', 'uni2226.var', 0xE409),
+    ('smallsetminus', 'uni2216.var', 0xE40A),   # since v12; STIX cv04 of U+2216
 ]
 
 # MathKern (bottom-right cut-ins): letters and settings

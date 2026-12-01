@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.12 (2026-12-01)
+
+**Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)
+
+- The small set minus of STIX (`uni2216.var`, until now reachable only through `cv04`) is encoded at U+E40A, after the other `amssymb` variants. No other change: outlines and MATH table as in 0.11.
+
+**Package** (`serif4math.sty`)
+
+- `\smallsetminus` uses this glyph. The `unicode-math` version is built with `\rotatebox` and stops with an error unless `graphicx` is loaded.
+- Defines the `amssymb` names that `unicode-math` lacks (`\square`, `\blacksquare`, `\lozenge`, `\blacklozenge`, `\circledS`, `\circledR`, `\centerdot`, `\doublecap`, `\doublecup`, `\circlearrowleft`, `\circlearrowright`, `\restriction`, `\dashrightarrow`, `\dashleftarrow`, `\dasharrow`, `\thicksim`, `\thickapprox`, `\varpropto`, `\doteqdot`, `\llless`, `\gggtr`, `\ntriangleleft`, `\ntriangleright`, `\smallfrown`, `\smallsmile`) and the `latexsym` names (`\Box`, `\Diamond`, `\lhd`, `\rhd`, `\unlhd`, `\unrhd`, `\leadsto`), with Serif4Math glyphs.
+- `amssymb` is no longer needed. Loaded before `serif4math`, it gives a warning; requested after (directly or by another package), it is not loaded, with a warning, instead of stopping with errors.
+- Needs a LaTeX format from 2020-10-01 or later.
+
+**Documentation**
+
+- README: the added commands, and the section “amsmath, mathtools, amssymb and latexsym”.
+- The test page is split in two: `serif4math-test-latin.tex` (the Source Serif 4 glyphs, starting with the default letters, with nested scripts, cut-ins and italic corrections) and `serif4math-test-alphabets.tex` (STIX alphabets, text and symbol alphabets, added symbols grouped by origin). Both in normal and bold math, without overfull lines. They set Source Sans 3 and Source Code Pro as sans serif and monospace fonts (the package itself sets only the main font).
+
 ## 0.11 (2026-12-01)
 
 **Fonts**: unchanged (still 0.10).

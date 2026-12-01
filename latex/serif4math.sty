@@ -4,8 +4,8 @@
 %% defines the commands of the symbols added to the font.
 %% Engine: LuaLaTeX (tested) or XeLaTeX.
 %% Licence: LaTeX Project Public License 1.3c (the fonts: SIL OFL 1.1).
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{serif4math}[2026/12/01 v0.11 STIX Two Math adapted to Source Serif 4]
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{serif4math}[2026/12/01 v0.12 STIX Two Math adapted to Source Serif 4]
 %
 % Engine check: OpenType math needs LuaTeX or XeTeX (stops otherwise).
 \RequirePackage{iftex}[2019/10/24]
@@ -27,6 +27,21 @@
 % unicode-math (loaded before this package) are kept.
 \PassOptionsToPackage{warnings-off={mathtools-colon}}{unicode-math}
 \RequirePackage{unicode-math}
+%
+% amssymb is not needed: unicode-math provides its symbols and this package
+% defines the names it lacks (below). Loaded before, amssymb is harmless
+% (warning); requested after, it would stop with errors (\eth already
+% defined): it is not loaded (warning).
+\@ifpackageloaded{amssymb}
+  {\PackageWarningNoLine{serif4math}{%
+     amssymb is not needed with serif4math:\MessageBreak
+     its symbols come from unicode-math and serif4math}}
+  {\disable@package@load{amssymb}
+     {\PackageWarning{serif4math}{%
+        amssymb not loaded: it is not needed with\MessageBreak
+        serif4math (its symbols come from unicode-math and\MessageBreak
+        serif4math), and it is incompatible after unicode-math}}}
+%
 \if@serifiv@text
   % Source Serif 4 as included in TeX Live (file names of TeX Live).
   \setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
@@ -52,11 +67,12 @@
 %
 %------------------ Added symbols ------------------%
 %
-% All definitions are made at \begin{document}, after those of unicode-math,
-% amssymb and mathtools, so they win whatever the loading order.
+% All definitions are made at \begin{document}, after those of unicode-math
+% and mathtools, so they win whatever the loading order.
 \AtBeginDocument{%
   % amssymb variants: STIX glyphs without a Unicode code point,
-  % encoded by Serif4Math at U+E400-E409
+  % encoded by Serif4Math at U+E400-E40A. \smallsetminus also replaces the
+  % unicode-math construction, which needs graphicx (\rotatebox).
   \Umathchardef\lvertneqq      = 3 \symsymbols "E400 \relax
   \Umathchardef\gvertneqq      = 3 \symsymbols "E401 \relax
   \Umathchardef\varsubsetneq   = 3 \symsymbols "E402 \relax
@@ -67,6 +83,7 @@
   \Umathchardef\nshortmid      = 3 \symsymbols "E407 \relax
   \Umathchardef\shortparallel  = 3 \symsymbols "E408 \relax
   \Umathchardef\nshortparallel = 3 \symsymbols "E409 \relax
+  \Umathchardef\smallsetminus  = 2 \symsymbols "E40A \relax
   % negated relations of STIX Two Math (STIX private use code points)
   \Umathchardef\nleqslant      = 3 \symsymbols "E010 \relax
   \Umathchardef\ngeqslant      = 3 \symsymbols "E00F \relax
@@ -98,5 +115,43 @@
   \Umathchardef\simcolon       = 3 \symsymbols "E41A \relax % sim:
   \Umathchardef\Simcolon       = 3 \symsymbols "E41C \relax % sim::
   \Umathchardef\dblcolon       = 3 \symsymbols "2237 \relax % ::
+  % amssymb/amsfonts names that unicode-math does not define (same math
+  % classes as amssymb): without amssymb they would be undefined, and with
+  % amssymb loaded first they would take the AMS Type 1 fonts.
+  \Umathchardef\square         = 0 \symsymbols "25A1 \relax
+  \Umathchardef\blacksquare    = 0 \symsymbols "25A0 \relax
+  \Umathchardef\lozenge        = 0 \symsymbols "25CA \relax
+  \Umathchardef\blacklozenge   = 0 \symsymbols "29EB \relax
+  \Umathchardef\circledS       = 0 \symsymbols "24C8 \relax
+  \Umathchardef\centerdot      = 2 \symsymbols "2B1D \relax
+  \Umathchardef\doublecap      = 2 \symsymbols "22D2 \relax
+  \Umathchardef\doublecup      = 2 \symsymbols "22D3 \relax
+  \Umathchardef\circlearrowleft  = 3 \symsymbols "21BA \relax
+  \Umathchardef\circlearrowright = 3 \symsymbols "21BB \relax
+  \Umathchardef\restriction    = 3 \symsymbols "21BE \relax
+  \Umathchardef\dashrightarrow = 3 \symsymbols "21E2 \relax
+  \Umathchardef\dashleftarrow  = 3 \symsymbols "21E0 \relax
+  \Umathchardef\dasharrow      = 3 \symsymbols "21E2 \relax
+  % \circledR works in text and in math, as in amsfonts
+  \Umathchardef\@serifiv@circledR = 0 \symsymbols "24C7 \relax
+  \protected\def\circledR{\ensuremath{\@serifiv@circledR}}%
+  \Umathchardef\thicksim       = 3 \symsymbols "223C \relax
+  \Umathchardef\varpropto      = 3 \symsymbols "221D \relax
+  \Umathchardef\thickapprox    = 3 \symsymbols "2248 \relax
+  \Umathchardef\doteqdot       = 3 \symsymbols "2251 \relax
+  \Umathchardef\llless         = 3 \symsymbols "22D8 \relax
+  \Umathchardef\gggtr          = 3 \symsymbols "22D9 \relax
+  \Umathchardef\ntriangleleft  = 3 \symsymbols "22EA \relax
+  \Umathchardef\ntriangleright = 3 \symsymbols "22EB \relax
+  \Umathchardef\smallfrown     = 3 \symsymbols "2322 \relax
+  \Umathchardef\smallsmile     = 3 \symsymbols "2323 \relax
+  % latexsym names, defined by LaTeX as errors (same classes as latexsym)
+  \Umathchardef\Box            = 0 \symsymbols "25A1 \relax
+  \Umathchardef\Diamond        = 0 \symsymbols "25C7 \relax
+  \Umathchardef\lhd            = 2 \symsymbols "22B2 \relax
+  \Umathchardef\rhd            = 2 \symsymbols "22B3 \relax
+  \Umathchardef\unlhd          = 2 \symsymbols "22B4 \relax
+  \Umathchardef\unrhd          = 2 \symsymbols "22B5 \relax
+  \Umathchardef\leadsto        = 3 \symsymbols "2933 \relax % wave, as latexsym
 }
 \endinput

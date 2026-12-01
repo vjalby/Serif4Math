@@ -12,7 +12,8 @@ __pycache__/
 *.pyc
 *.aux
 *.log
-latex/*.pdf
+*.synctex.gz
+.texshop.tmp/
 .DS_Store
 
 # RStudio / Positron project data

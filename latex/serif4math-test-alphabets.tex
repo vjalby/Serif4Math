@@ -1,0 +1,121 @@
+% Test page for Serif4Math: the STIX alphabets, text and symbol alphabets,
+%   and the symbols defined by serif4math.sty, grouped by origin.
+%   Compile with lualatex (or xelatex).
+%   Everything is shown in normal math, then with \boldmath.
+% The glyphs taken from Source Serif 4: serif4math-test-latin.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[text]{serif4math}
+% Sans serif and monospace of the Source family, for \textsf, \texttt and the
+% text alphabets \mathsf, \mathtt (the package sets only the main font).
+% FakeStretch narrows Source Code Pro, so the command names fit the lines.
+\setsansfont{SourceSans3}[Extension=.otf, Scale=MatchLowercase,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\setmonofont{SourceCodePro}[Extension=.otf, Scale=MatchLowercase, FakeStretch=0.9,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\setlength\parindent{0pt}
+\setlength\parskip{4pt}
+\raggedright
+
+\ExplSyntaxOn
+% symbols: each one between a and b, with its name (breakable glue between,
+% unbreakable space before the name: ~ is an ordinary space in expl3 syntax)
+\NewDocumentCommand \Syms { m }
+  { \tl_map_inline:nn {#1}
+      { $a##1b$\nobreakspace{\footnotesize\ttfamily\token_to_str:N ##1}
+        \hskip 1em plus 0.5em } }
+% one alphabet: #1 its command, #2 the characters
+\NewDocumentCommand \Abc { m m }
+  { \texttt{\token_to_str:N #1}:~$#1{#2}$\par }
+\ExplSyntaxOff
+
+\newcommand\Up{ABCDEFGHIJKLMNOPQRSTUVWXYZ}
+\newcommand\Lo{abcdefghijklmnopqrstuvwxyz}
+\newcommand\Dig{0123456789}
+\newcommand\GUp{ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ}
+\newcommand\GLo{αβγδεζηθικλμνξοπρστυφχψω}
+\newcommand\GVar{ϵϑϰϕϱϖ∂∇}
+% text for the text and symbol alphabets: ligatures, kerning, digits
+% (spaces are ignored in math: explicit spaces)
+\newcommand\Sample{Office\ fi\ ff\ AVAT\ xyz\ 2024}
+
+\newcommand\Page[1]{%
+\section*{#1}
+
+\subsection*{Script and calligraphic (STIX)}
+\texttt{\string\mathcal}, \texttt{\string\symcal} (chancery, \texttt{ss01}): $\symcal{\Up}$\par
+\texttt{\string\mathscr}, \texttt{\string\symscr} (roundhand): $\symscr{\Up}$\par
+\Abc\symbfcal{\Up}
+\Abc\symbfscr{\Up}
+\Abc\symscr{\Lo}
+
+\subsection*{Fraktur, blackboard bold, sans serif, monospace (STIX)}
+\Abc\symfrak{\Up}
+\Abc\symfrak{\Lo}
+\Abc\symbffrak{\Up}
+\Abc\symbb{\Up}
+\Abc\symbb{\Lo}
+\Abc\symbb{\Dig}
+\Abc\symbbit{Ddeij}
+\Abc\symsfup{\Up\Dig}
+\Abc\symsfit{\Up}
+\Abc\symbfsfup{\Up\Dig}
+\Abc\symbfsfit{\Up}
+\Abc\symtt{\Up\Dig}
+
+\subsection*{Greek (STIX)}
+Default: $\GUp$\par
+Default: $\GLo\;\GVar$\par
+\Abc\symup{\GLo}
+\Abc\symbfup{\GUp}
+\Abc\symbfup{\GLo}
+\Abc\symbfit{\GUp}
+\Abc\symbfit{\GLo}
+
+\subsection*{Text alphabets and symbol alphabets}
+Text font (ligatures, kerning):\par
+\Abc\mathrm{\Sample}
+\Abc\mathit{\Sample}
+\Abc\mathbf{\Sample}
+\Abc\mathsf{\Sample}
+\Abc\mathtt{\Sample}
+Math font (one glyph per character):\par
+\Abc\symup{\Sample}
+\Abc\symit{\Sample}
+\Abc\symbf{\Sample}
+\Abc\symsf{\Sample}
+\Abc\symtt{\Sample}
+Operators: $\sin x$\quad $\log_2 n$\quad $\lim_{n\to\infty} u_n$\quad
+$\max(a,b)$\quad $\operatorname{Tr} A$\quad $\operatorname{diff} f$\quad
+$\mathrm{d}x$\quad $x_{\mathrm{eff}}$\par
+
+\subsection*{Symbols added by \texttt{serif4math.sty}}
+\textbf{amssymb variants}, unencoded STIX glyphs encoded by Serif4Math
+(U+E400--E40A):\par
+\Syms{\lvertneqq\gvertneqq\varsubsetneq\varsupsetneq\varsubsetneqq\varsupsetneqq
+  \shortmid\nshortmid\shortparallel\nshortparallel\smallsetminus}\par
+\textbf{amssymb negated relations}, STIX private-use glyphs:\par
+\Syms{\nleqslant\ngeqslant\nleqq\ngeqq\npreceq\nsucceq\nsubseteqq\nsupseteqq}\par
+\textbf{mathtools colon symbols}, one glyph each, and \texttt{\string\eqdef}:\par
+\Syms{\coloneq\Coloneq\eqcolon\Eqcolon\colondash\Colondash\dashcolon\Dashcolon}\par
+\Syms{\colonapprox\Colonapprox\colonsim\Colonsim\approxcolon\Approxcolon
+  \simcolon\Simcolon\dblcolon\eqdef}\par
+$a\coloneq b$\quad $f\colon A\to B$\quad $x\eqdef y$\par
+\textbf{amssymb and amsfonts names} that unicode-math does not define:\par
+\Syms{\square\blacksquare\lozenge\blacklozenge\circledS\circledR\centerdot
+  \doublecap\doublecup\circlearrowleft\circlearrowright\restriction
+  \dashrightarrow\dashleftarrow}\par
+\Syms{\thicksim\thickapprox\varpropto\doteqdot\llless\gggtr\ntriangleleft
+  \ntriangleright\smallfrown\smallsmile}\par
+\textbf{latexsym names}:\par
+\Syms{\Box\Diamond\lhd\rhd\unlhd\unrhd\leadsto}\par
+}
+
+\begin{document}
+\Page{Normal math}
+\clearpage
+\boldmath
+\Page{\texttt{\string\boldmath}}
+\end{document}
