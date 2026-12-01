@@ -240,20 +240,12 @@ Then install the font (see Installation) and compile `latex/serif4math-test-lati
 `serif4math.sty` loads the font with these lines:
 
 ```latex
-\setmathfont{Serif4Math-Regular.otf}[BoldFont=Serif4Math-Bold.otf]
+\setmathfont{Serif4Math-Regular.otf}
+\setmathfont{Serif4Math-Bold.otf}[version=bold]
 \setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1, BoldFont=Serif4Math-Bold.otf]
 ```
 
-To check visually which glyphs come from Source Serif, add this line after them, with the Source Serif glyphs coloured:
-
-```latex
-\setmathfont{Serif4Math-Regular.otf}[
-  range={it/{latin,Latin},up/{latin,Latin,num},bfup/{latin,Latin,num},bfit/{latin,Latin},
-    \imath,\jmath,\ell,"0127,"210F,`.,\mathcomma,\mathsemicolon,\mathexclam,\mathquestion,
-    \mathpercent,\mathoctothorpe,\mathdollar,\mathampersand,\mathatsign,
-    \mathsterling,\mathyen,\mathsection,\mathparagraph,\euro,\dagger,\ddagger},
-  Color=0000FF, BoldFont=Serif4Math-Bold.otf]
-```
+`version=bold` gives the Bold its own optical sizes in `\boldmath`. The `cal` line uses `BoldFont` because `unicode-math` cannot combine `version` and `range`; the STIX bold script has no optical sizes anyway.
 
 `serif4math-test-latin.tex` shows the widths (boxes), accents, subscripts and superscripts of the default letters, the digits, `\symup`, `\symbfup`, `\symbfit` and the bold digits, with nested scripts (optical sizes), cut-ins and italic corrections. `serif4math-test-alphabets.tex` shows the STIX alphabets, the text and symbol alphabets, and the added symbols grouped by origin. Both are in normal and `\boldmath` modes.
 
