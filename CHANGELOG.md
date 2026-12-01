@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13 (2026-12-01)
+
+**Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)
+
+- Unicode variation sequences for the script letters: the letter followed by U+FE00 gives the chancery, followed by U+FE01 the roundhand. Unicode standardizes them for the 26 capitals; they are also provided for the lowercase and bold script. With `lua-unicode-math`, `\symcal` and `\symscr` therefore give the two styles.
+- The chancery glyphs reached through these sequences get the optical sizes of subscripts (`ssty`) and the dotless forms (`dtls`).
+- No other change: glyphs, glyph order, metrics and MATH table as in 0.12. With `serif4math.sty` (`unicode-math`), the output is the same as with 0.12.
+
+**Package** (`serif4math.sty`): unchanged apart from the version number.
+
 ## 0.12 (2026-12-01)
 
 **Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)

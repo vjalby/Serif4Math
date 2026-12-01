@@ -375,18 +375,26 @@ def main():
     for c, g in stix_cmap.items():
         if FREEZE_SS01 and g in ss01 and c not in cmap_updates:
             cmap_updates[c] = ss01[g]
+    # The ss01 glyphs get the substitutions of their base glyph (ssty above
+    # all: u1D49C.ss01 -> u1D49C.ssty.ss01). Needed when they are reached
+    # without ss01: frozen in the cmap (FREEZE_SS01), or, since v13, through
+    # the FE00 variation sequences (see the cmap section).
+    ss01_extended = {}
     for li, lk in enumerate(gsub.LookupList.Lookup):
-        if li in ss01_idx or not FREEZE_SS01:
+        if li in ss01_idx:
             continue
         for st in lk.SubTable:
             if lk.LookupType == 1:
                 for k in list(st.mapping):
                     if k in ss01 and ss01[k] not in st.mapping:
                         st.mapping[ss01[k]] = ss01.get(st.mapping[k], st.mapping[k])
+                        ss01_extended[li] = ss01_extended.get(li, 0) + 1
             elif lk.LookupType == 3:
                 for k in list(st.alternates):
                     if k in ss01 and ss01[k] not in st.alternates:
                         st.alternates[ss01[k]] = [ss01.get(a, a) for a in st.alternates[k]]
+                        ss01_extended[li] = ss01_extended.get(li, 0) + 1
+    report['ss01_extended_lookups'] = {str(li): n for li, n in ss01_extended.items()}
     # ssty: size variants of the Source glyphs
     ssty_idx = [fr.Feature.LookupListIndex for fr in gsub.FeatureList.FeatureRecord if fr.FeatureTag == 'ssty'][0]
     for li in ssty_idx:
@@ -518,6 +526,32 @@ def main():
             for c, g in cmap_updates.items():
                 if c <= 0xFFFF or st.format == 12:
                     st.cmap[c] = g
+
+    # --- v13: variation sequences of the script letters (cmap format 14):
+    # FE00 = chancery, FE01 = roundhand. Unicode standardizes them for the 26
+    # script capitals (StandardizedVariants.txt); they are also given to the
+    # lowercase and bold script, which lua-unicode-math looks up for
+    # \symcal / \symscr. The default style keeps a default entry (None).
+    final = dict(stix_cmap); final.update(cmap_updates)
+    inv01 = {v: k for k, v in ss01.items()}
+    uvs = {0xFE00: {}, 0xFE01: {}}
+    for c, g in sorted(final.items()):
+        if FREEZE_SS01 and g in inv01:
+            chancery, roundhand = g, inv01[g]
+        elif not FREEZE_SS01 and g in ss01:
+            chancery, roundhand = ss01[g], g
+        else:
+            continue
+        uvs[0xFE00][c] = None if chancery == g else chancery
+        uvs[0xFE01][c] = None if roundhand == g else roundhand
+    for st in stix['cmap'].tables:
+        if st.format == 14:
+            for vs, seqs in uvs.items():
+                old = {u: g for u, g in st.uvsDict.get(vs, [])}
+                assert not set(old) & set(seqs), vs
+                old.update(seqs)
+                st.uvsDict[vs] = sorted(old.items())
+    report['variation_sequences'] = {f'U+{vs:04X}': len(s) for vs, s in uvs.items()}
 
     # --- GDEF: new glyphs = base
     gd = stix['GDEF'].table

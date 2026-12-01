@@ -642,8 +642,16 @@
   "OverbarRuleThickness": "68 -> 92 (+24, bold)",
   "UnderbarRuleThickness": "68 -> 92 (+24, bold)"
  },
+ "ss01_extended_lookups": {
+  "6": 4,
+  "12": 54
+ },
  "bold_stix": 846,
  "embolden": "6269 STIX glyphs emboldened by 24",
+ "variation_sequences": {
+  "U+FE00": 104,
+  "U+FE01": 104
+ },
  "italic": {
   "S4it.B.ssty2": 6,
   "S4it.C": 30,

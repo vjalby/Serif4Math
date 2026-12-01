@@ -83,6 +83,8 @@ This concerns the text alphabets of math, `\mathrm`, `\mathit`, `\mathbf` and th
 
 Like STIX Two Math, Serif4Math has two styles for the script letters: **roundhand** (default) and **chancery** (stylistic set `ss01`). The package uses chancery for `\mathcal` and roundhand for `\mathscr`.
 
+Each style can also be selected with a Unicode variation sequence: the script letter followed by U+FE00 gives the chancery, followed by U+FE01 the roundhand (for example 𝒜 U+1D49C U+FE00). Unicode standardizes these sequences for the 26 script capitals; Serif4Math also provides them for the lowercase and bold script letters. `unicode-math` does not use them, but `lua-unicode-math` does: with it, `\symcal` and `\symscr` give the two styles without any stylistic set.
+
 ### Added commands
 
 The package defines the following commands. They are set at `\begin{document}`, so they override any earlier definition of the same names (by `mathtools`, `amssymb` or `latexsym`, for instance).
@@ -154,6 +156,8 @@ In short: lower subscripts and higher superscripts, text-style fractions closer 
 - U+E410–E41C: colon symbols precomposed as single glyphs (`\colondash`, `\Colonapprox`…);
 - ≝ (U+225D) redrawn with the STIX bars and "def" in Source Serif 4 Caption.
 
+**Added variation sequences**: script letters + U+FE00 (chancery) or U+FE01 (roundhand). The chancery glyphs reached this way have the optical sizes (`ssty`) and dotless forms (`dtls`) of their base letters.
+
 **Not changed**: the glyph order, the script styles (roundhand by default, chancery in `ss01`), and all other glyphs, metrics and constants.
 
 ## Building the font
@@ -162,8 +166,8 @@ The font is built from STIX Two Math 2.13 and Source Serif 4 (4.005) with a Pyth
 
 | File | Command |
 |---|---|
-| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 12` |
-| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 12 bold` |
+| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 13` |
+| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 13 bold` |
 
 The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 0.NN") and the CFF. The second argument, `bold`, selects the bold weight.
 
@@ -210,8 +214,8 @@ The source fonts are not part of the repository. Put them in `build/sources/`:
 ### Building
 
 ```sh
-python3 build/build.py 12          # Regular
-python3 build/build.py 12 bold     # Bold
+python3 build/build.py 13          # Regular
+python3 build/build.py 13 bold     # Bold
 ```
 
 Each build takes about fifteen seconds. It writes the font to `fonts/` and a report to `build/out/build-report-<Style>.json`. The report lists the replaced code points, the modified MATH constants, the italic corrections and the MathKern values.
@@ -320,6 +324,7 @@ This is the Unicode convention (variation sequences FE00 chancery / FE01 roundha
 
 - `\symcal` and `\symscr` are only different if a `range={cal,bfcal}` line is added. unicode-math treats `cal` as a synonym of `scr` as long as no font is assigned to it ("with the STIX fonts we want to use the alternate alphabet", in `um-code-alphabets.dtx`). A `range={scr,bfscr}` line is not enough, because `cal` follows it.
 - In `serif4math.sty`, `range={cal,bfcal}, StylisticSet=1` sends `\symcal`/`\mathcal` to the chancery (ss01), and `\symscr`/`\mathscr` keeps the roundhand (default).
+- Since v13, the cmap also has the variation sequences (format 14 subtable): FE00 → the ss01 glyph (chancery), FE01 → the default glyph (roundhand), for the 104 script code points (Regular: script and bold script; Bold: both point to the STIX bold script). Unicode standardizes them for the 26 capitals only (`StandardizedVariants.txt`); `lua-unicode-math` also looks them up for the lowercase and bold letters. So that the chancery glyphs reached through FE00 keep their size variants, the ss01 glyphs are added to the other substitutions of their base glyph (`ssty`: `u1D49C.ss01` → `u1D49C.ssty.ss01`; `dtls` for 𝒾 and 𝒿). Count in the build report: `variation_sequences` and `ss01_extended_lookups`.
 - `FREEZE_SS01` (False): when True, the chancery (ss01) is frozen in the cmap as in v01–v08, and an `ss19` feature (`add_ss19()`) is added to get the roundhand back.
 
 #### Names
@@ -330,12 +335,12 @@ This is the Unicode convention (variation sequences FE00 chancery / FE01 roundha
 
 1. Loads STIX Two Math and the six Source Serif 4 fonts of the chosen weight (plus Bold and BoldIt for the Regular's bold alphabets).
 2. Adds the Source glyphs (italic, upright, bold, bold italic, digits, punctuation; three sizes each) with their side bearings. They are named `S4it.*`, `S4up.*`, `S4bf.*`, `S4bfit.*`, and the optical sizes are `.ssty` / `.ssty2`.
-3. Keeps the STIX ss01 as it is (the chancery script stays optional). If `FREEZE_SS01` is True, it freezes it instead and adds `ss19`.
+3. Keeps the STIX ss01 as it is (the chancery script stays optional), and gives the ss01 glyphs the `ssty` and `dtls` substitutions of their base glyph. If `FREEZE_SS01` is True, it freezes ss01 in the cmap instead and adds `ss19`.
 4. Adds the `ssty` variants of the Source glyphs.
 5. Bold: points Greek, script and fraktur to the real STIX bold glyphs.
 6. Encodes the unencoded amssymb glyphs, then builds the colons and ≝.
 7. Bold: emboldens the other STIX glyphs (skia-pathops: union of the glyph and its stroked outline).
-8. Updates the CFF, the cmap and GDEF, then the MATH table (constants, accent attachment, italic corrections, MathKern), the `name` table, OS/2 and `head`.
+8. Updates the CFF, the cmap (with the FE00/FE01 sequences of the script letters) and GDEF, then the MATH table (constants, accent attachment, italic corrections, MathKern), the `name` table, OS/2 and `head`.
 9. Saves, then subroutinizes with cffsubr.
 
 The STIX glyph order is kept, and the new glyphs are appended at the end.

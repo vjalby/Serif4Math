@@ -533,6 +533,14 @@
   "RadicalKernBeforeDegree": "65 -> 98 (x1.5, radicals)",
   "RadicalKernAfterDegree": "-335 -> -502 (x1.5, radicals)"
  },
+ "ss01_extended_lookups": {
+  "6": 4,
+  "12": 54
+ },
+ "variation_sequences": {
+  "U+FE00": 104,
+  "U+FE01": 104
+ },
  "italic": {
   "S4it.C": 18,
   "S4it.C.ssty": 18,
