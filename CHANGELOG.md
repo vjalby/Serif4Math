@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.14 (2026-12-05)
+
+**Fonts**: unchanged (still 0.13).
+
+**Package** (`serif4math.sty`)
+
+- New option `lum`: `lua-unicode-math` instead of `unicode-math` (LuaLaTeX only, `lua-unicode-math` 0.11 or later). Same `text` option and same added commands. `\mathcal` and `\mathscr` use the variation sequences of the fonts 0.13; `\boldmath` uses `Serif4Math-Bold.otf` with its optical sizes. `amsmath` is not loaded automatically in this mode, as with `lua-unicode-math` alone.
+- The `lum` option is set automatically when `lua-unicode-math` is already loaded. It is ignored, with a warning, when `unicode-math` is already loaded, and with XeLaTeX.
+- `latexsym` loaded before the package gives a warning that it is not needed (it is harmless).
+- Without `lum`: no other change.
+
+**New files** for the `lum` option: `lum-serif4math.sty`, which only sets Serif4Math as the math font of `lua-unicode-math` (like the `lum-*` packages of `lua-unicode-math`, it can be used alone), and its font definition files `tuserif4math.fd`, `tuserif4math-sf.fd`, `tuserif4math-ssf.fd`.
+
+**Documentation**: README section “With lua-unicode-math”.
+
 ## 0.13 (2026-12-01)
 
 **Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)

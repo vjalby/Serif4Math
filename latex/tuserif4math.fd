@@ -1,0 +1,14 @@
+%% tuserif4math.fd
+%% Serif4Math for lua-unicode-math: NFSS font definitions, text size.
+%% Used by lum-serif4math.sty. Licence: LaTeX Project Public License 1.3c.
+\ProvidesFile{tuserif4math.fd}[2026/12/05 v0.14 Serif4Math for lua-unicode-math]
+\DeclareFontFamily{TU}{serif4math}{}
+% m: normal math, b: \boldmath (the real bold font, not embolden=).
+\DeclareFontShape{TU}{serif4math}{m}{n}%
+  {<-> \UnicodeFontFile{Serif4Math-Regular}{mode=base;script=math;language=dflt;}}{}
+\DeclareFontShape{TU}{serif4math}{b}{n}%
+  {<-> \UnicodeFontFile{Serif4Math-Bold}{mode=base;script=math;language=dflt;}}{}
+% Subscripts take the ssty=1 family (SmText optical size of the Source Serif 4
+% glyphs), second-level subscripts the ssty=2 family (Caption).
+\DeclareMathScriptfontMapping{TU}{serif4math}{TU}{serif4math-sf}{TU}{serif4math-ssf}
+\endinput

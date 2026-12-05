@@ -3,9 +3,13 @@
 %   advance widths, accents, subscripts and superscripts (optical sizes),
 %   cut-ins and italic corrections. Compile with lualatex (or xelatex).
 %   Everything is shown in normal math, then with \boldmath.
+%   With lua-unicode-math (option lum), without changing this file:
+%   lualatex "\PassOptionsToPackage{lum}{serif4math}\input{serif4math-test-latin}"
 % The other alphabets and the added symbols: serif4math-test-alphabets.tex.
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2cm]{geometry}
+% amsmath is loaded by unicode-math, not by lua-unicode-math (option lum).
+\usepackage{amsmath}
 \usepackage[text]{serif4math}
 % Sans serif and monospace of the Source family, for \textsf, \texttt and the
 % text alphabets \mathsf, \mathtt (the package sets only the main font).

@@ -1,6 +1,6 @@
 # Serif4Math
 
-Serif4Math is an OpenType math font that adapts **STIX Two Math** to the **Source Serif 4** family. It is meant for documents set in Source Serif 4 with LuaLaTeX (or XeLaTeX) and `unicode-math`.
+Serif4Math is an OpenType math font that adapts **STIX Two Math** to the **Source Serif 4** family. It is meant for documents set in Source Serif 4 with LuaLaTeX (or XeLaTeX) and `unicode-math`, or with LuaLaTeX and `lua-unicode-math` (option `lum`).
 
 ## Quick start
 
@@ -18,7 +18,9 @@ Then, in your document:
 \usepackage[text]{serif4math}   % [text]: Source Serif 4 as the text font too
 ```
 
-[`latex/serif4math-example.tex`](latex/serif4math-example.tex) is a minimal example. Everything else in this repository (`build/`) is only needed to rebuild the font.
+With the `lum` option (`lua-unicode-math` instead of `unicode-math`), four more files go in the same `tex/latex/` folder: see [With lua-unicode-math](#with-lua-unicode-math).
+
+[`tests/serif4math-example.tex`](tests/serif4math-example.tex) is a minimal example. `build/` is only needed to rebuild the font.
 
 The font keeps all of STIX Two Math (symbols, delimiters, operators, Greek, script, fraktur, blackboard bold, sans serif, monospace) and replaces the serif Latin letters with those of Source Serif 4:
 
@@ -36,6 +38,8 @@ The font also contains a few symbols that are missing or unencoded in STIX Two M
 
 Copy `Serif4Math-Regular.otf` and `Serif4Math-Bold.otf` (in `fonts/`) to a `fonts/opentype/` folder of your texmf tree, for instance `~/texmf/fonts/opentype/` (`~/Library/texmf/` on macOS), and `serif4math.sty` (in `latex/`) to a `tex/latex/` folder of the same tree. With LuaLaTeX, run `luaotfload-tool --update` once.
 
+The `lum` option also needs `lum-serif4math.sty`, `tuserif4math.fd`, `tuserif4math-sf.fd` and `tuserif4math-ssf.fd` (in `latex/`), in the same `tex/latex/` folder.
+
 The `text` option also needs Source Serif 4 as included in TeX Live: `SourceSerif4-Regular.otf`, `-RegularIt`, `-Bold` and `-BoldIt`.
 
 ## Usage
@@ -49,7 +53,10 @@ Let $x_n \coloneq 1/n$. Then $\mathcal{L} \ne \mathscr{L}$ and $A \varsubsetneq 
 \end{document}
 ```
 
-`serif4math` loads `unicode-math` and sets Serif4Math as the math font. The only option is `text`, which also sets Source Serif 4 as the main text font, in normal and bold math. Without it, the text font is left to your own `\setmainfont` (see below).
+`serif4math` loads `unicode-math` and sets Serif4Math as the math font. It has two options:
+
+- `text` also sets Source Serif 4 as the main text font, in normal and bold math. Without it, the text font is left to your own `\setmainfont` (see below);
+- `lum` uses `lua-unicode-math` instead of `unicode-math` (LuaLaTeX only, see [With lua-unicode-math](#with-lua-unicode-math)).
 
 To pass options to `unicode-math` (for instance `math-style=ISO`), load it before `serif4math`:
 
@@ -58,7 +65,7 @@ To pass options to `unicode-math` (for instance `math-style=ISO`), load it befor
 \usepackage{serif4math}
 ```
 
-`latex/serif4math-example.tex` is a minimal document. Two test documents show everything in normal and bold math: `latex/serif4math-test-latin.tex`, the glyphs taken from Source Serif 4 (widths, accents, subscripts and superscripts), and `latex/serif4math-test-alphabets.tex`, the other alphabets, the text and symbol alphabets, and the added symbols.
+`tests/serif4math-example.tex` is a minimal document. Two test documents, also in `tests/`, show everything in normal and bold math: `tests/serif4math-test-latin.tex`, the glyphs taken from Source Serif 4 (widths, accents, subscripts and superscripts), and `tests/serif4math-test-alphabets.tex`, the other alphabets, the text and symbol alphabets, and the added symbols.
 
 ### Another text font
 
@@ -79,11 +86,13 @@ This concerns the text alphabets of math, `\mathrm`, `\mathit`, `\mathbf` and th
 - `\setmainfont` placed **before** `serif4math` (or `unicode-math`): with LuaLaTeX, the text alphabets of math lose their ligatures, kerning and font features (`Numbers=OldStyle`, for instance). If you cannot move it, repeat the same `\setmainfont` after the package.
 - Without `\setboldmathrm` (after the package), `\boldmath` sets these alphabets in Computer Modern: `unicode-math` defines them for normal math only.
 
+With the `lum` option, `\setboldmathrm` is needed in the same way: `lua-unicode-math` also sets these alphabets for normal math only (in bold math they are otherwise in Latin Modern).
+
 ### Script and calligraphic
 
 Like STIX Two Math, Serif4Math has two styles for the script letters: **roundhand** (default) and **chancery** (stylistic set `ss01`). The package uses chancery for `\mathcal` and roundhand for `\mathscr`.
 
-Each style can also be selected with a Unicode variation sequence: the script letter followed by U+FE00 gives the chancery, followed by U+FE01 the roundhand (for example 𝒜 U+1D49C U+FE00). Unicode standardizes these sequences for the 26 script capitals; Serif4Math also provides them for the lowercase and bold script letters. `unicode-math` does not use them, but `lua-unicode-math` does: with it, `\symcal` and `\symscr` give the two styles without any stylistic set.
+Each style can also be selected with a Unicode variation sequence: the script letter followed by U+FE00 gives the chancery, followed by U+FE01 the roundhand (for example 𝒜 U+1D49C U+FE00). Unicode standardizes these sequences for the 26 script capitals; Serif4Math also provides them for the lowercase and bold script letters. `unicode-math` does not use them, but `lua-unicode-math` does: with it (option `lum`), `\symcal` and `\symscr` give the two styles without any stylistic set.
 
 ### Added commands
 
@@ -106,9 +115,33 @@ Each colon symbol is a single glyph, so the colons are correctly centred on the 
 
 ### amsmath, mathtools, amssymb and latexsym
 
-`serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`.
+`serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`. With the `lum` option, the order does not matter, and `amsmath` is not loaded automatically.
 
-`amssymb` and `latexsym` are not needed: `unicode-math` provides their symbols, and `serif4math` defines the names it lacks (`\square`, `\lozenge`, `\Box`, `\lhd`…, see the table above) with Serif4Math glyphs. Loaded before `serif4math`, `amssymb` is harmless, and a warning says it is not needed. Requested after `serif4math` (directly or by another package), it is not loaded, with a warning: it would otherwise stop with errors (``Command `\eth' already defined``).
+`amssymb` and `latexsym` are not needed (with the `lum` option, see below): `unicode-math` provides their symbols, and `serif4math` defines the names it lacks (`\square`, `\lozenge`, `\Box`, `\lhd`…, see the table above) with Serif4Math glyphs. Loaded before `serif4math`, `amssymb` is harmless, and a warning says it is not needed. Requested after `serif4math` (directly or by another package), it is not loaded, with a warning: it would otherwise stop with errors (``Command `\eth' already defined``). `latexsym` is harmless before or after `serif4math`: its names are redefined at `\begin{document}` by `unicode-math` and `serif4math`. Loaded before `serif4math`, it gives a warning that it is not needed.
+
+### With lua-unicode-math
+
+[`lua-unicode-math`](https://github.com/zauguin/lua-unicode-math) is a new, experimental and faster alternative to `unicode-math`, for LuaLaTeX only (version 0.11 or later, in TeX Live 2026). The `lum` option uses it instead of `unicode-math`:
+
+```latex
+\usepackage{amsmath}               % optional (not loaded by lua-unicode-math)
+\usepackage[lum,text]{serif4math}
+```
+
+It needs the fonts 0.13 or later and four more files, in the same `tex/latex/` folder as `serif4math.sty`:
+
+| File | Contents |
+|---|---|
+| [`latex/lum-serif4math.sty`](latex/lum-serif4math.sty) | sets Serif4Math as the math font of `lua-unicode-math` |
+| [`latex/tuserif4math.fd`](latex/tuserif4math.fd) | the font at text size (Regular, and Bold for `\boldmath`) |
+| [`latex/tuserif4math-sf.fd`](latex/tuserif4math-sf.fd) | at script size, with the SmText optical size (`ssty=1`) |
+| [`latex/tuserif4math-ssf.fd`](latex/tuserif4math-ssf.fd) | at script-script size, with the Caption optical size (`ssty=2`) |
+
+`lum-serif4math` follows the model of the `lum-*` packages of `lua-unicode-math` (`lum-stix2`, `lum-lmodern`…): it only sets the math font, and can be used alone in the same way. `serif4math` with the `lum` option loads it and adds the `text` option and the [added commands](#added-commands).
+
+The `lum` option is set automatically when `lua-unicode-math` is already loaded (directly or by a `lum-*` package). It is ignored, with a warning, when `unicode-math` is already loaded (`lua-unicode-math` cannot be loaded after it), and with XeLaTeX.
+
+The same as without `lum`: the `text` option, `\setboldmathrm` with another text font, `\mathcal` in chancery and `\mathscr` in roundhand (here through the variation sequences of the font), `\boldmath` with `Serif4Math-Bold.otf` and its optical sizes, and the added commands.
 
 ## Changes to STIX Two Math
 
@@ -190,7 +223,10 @@ The first argument is the version number. It goes into `head.fontRevision`, name
 ```
 Serif4Math/
 ├── fonts/                    the fonts: Serif4Math-Regular.otf, Serif4Math-Bold.otf
-├── latex/                    serif4math.sty, serif4math-example.tex, serif4math-test-*.tex
+├── latex/                    serif4math.sty, lum-serif4math.sty and
+│                             tuserif4math*.fd (option lum)
+├── tests/                    serif4math-example.tex, serif4math-test-latin.tex,
+│                             serif4math-test-alphabets.tex and their PDFs
 ├── build/
 │   ├── build.py              the build script
 │   ├── geom.py               ink at a given height (for MathKern)
@@ -239,7 +275,7 @@ python3 -c "import ots; print(ots.sanitize('fonts/Serif4Math-Bold.otf', '/dev/nu
 
 `0` means the font is valid.
 
-Then install the font (see Installation) and compile `latex/serif4math-test-latin.tex` and `latex/serif4math-test-alphabets.tex` with LuaLaTeX. If an older version of the font is still being used, run `luaotfload-tool --cache=erase`.
+Then install the font and the package (see Installation) and compile `tests/serif4math-test-latin.tex` and `tests/serif4math-test-alphabets.tex` with LuaLaTeX. To use the package files of `latex/` instead of the installed ones, compile in `tests/` with `TEXINPUTS=../latex//: lualatex serif4math-test-latin`. If an older version of the font is still being used, run `luaotfload-tool --cache=erase`.
 
 `serif4math.sty` loads the font with these lines:
 
@@ -247,6 +283,12 @@ Then install the font (see Installation) and compile `latex/serif4math-test-lati
 \setmathfont{Serif4Math-Regular.otf}
 \setmathfont{Serif4Math-Bold.otf}[version=bold]
 \setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1, BoldFont=Serif4Math-Bold.otf]
+```
+
+With the `lum` option, the font is loaded by `lum-serif4math.sty` and the `tuserif4math*.fd` files (`Serif4Math-Regular` and `-Bold`, with `ssty=1` and `ssty=2` for the script sizes). To test that option without changing the test files:
+
+```bash
+lualatex "\PassOptionsToPackage{lum}{serif4math}\input{serif4math-test-latin}"
 ```
 
 `version=bold` gives the Bold its own optical sizes in `\boldmath`. The `cal` line uses `BoldFont` because `unicode-math` cannot combine `version` and `range`; the STIX bold script has no optical sizes anyway.
@@ -324,7 +366,7 @@ This is the Unicode convention (variation sequences FE00 chancery / FE01 roundha
 
 - `\symcal` and `\symscr` are only different if a `range={cal,bfcal}` line is added. unicode-math treats `cal` as a synonym of `scr` as long as no font is assigned to it ("with the STIX fonts we want to use the alternate alphabet", in `um-code-alphabets.dtx`). A `range={scr,bfscr}` line is not enough, because `cal` follows it.
 - In `serif4math.sty`, `range={cal,bfcal}, StylisticSet=1` sends `\symcal`/`\mathcal` to the chancery (ss01), and `\symscr`/`\mathscr` keeps the roundhand (default).
-- Since v13, the cmap also has the variation sequences (format 14 subtable): FE00 → the ss01 glyph (chancery), FE01 → the default glyph (roundhand), for the 104 script code points (Regular: script and bold script; Bold: both point to the STIX bold script). Unicode standardizes them for the 26 capitals only (`StandardizedVariants.txt`); `lua-unicode-math` also looks them up for the lowercase and bold letters. So that the chancery glyphs reached through FE00 keep their size variants, the ss01 glyphs are added to the other substitutions of their base glyph (`ssty`: `u1D49C.ss01` → `u1D49C.ssty.ss01`; `dtls` for 𝒾 and 𝒿). Count in the build report: `variation_sequences` and `ss01_extended_lookups`.
+- Since v13, the cmap also has the variation sequences (format 14 subtable): FE00 → the ss01 glyph (chancery), FE01 → the default glyph (roundhand), for the 104 script code points (Regular: script and bold script; Bold: both point to the STIX bold script). Unicode standardizes them for the 26 capitals only (`StandardizedVariants.txt`); `lua-unicode-math` (option `lum`) also looks them up for the lowercase and bold letters. So that the chancery glyphs reached through FE00 keep their size variants, the ss01 glyphs are added to the other substitutions of their base glyph (`ssty`: `u1D49C.ss01` → `u1D49C.ssty.ss01`; `dtls` for 𝒾 and 𝒿). Count in the build report: `variation_sequences` and `ss01_extended_lookups`.
 - `FREEZE_SS01` (False): when True, the chancery (ss01) is frozen in the cmap as in v01–v08, and an `ss19` feature (`add_ss19()`) is added to get the roundhand back.
 
 #### Names

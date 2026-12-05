@@ -2,10 +2,15 @@
 %   and the symbols defined by serif4math.sty, grouped by origin.
 %   Compile with lualatex (or xelatex).
 %   Everything is shown in normal math, then with \boldmath.
+%   With lua-unicode-math (option lum), without changing this file:
+%   lualatex "\PassOptionsToPackage{lum}{serif4math}\input{serif4math-test-alphabets}"
 % The glyphs taken from Source Serif 4: serif4math-test-latin.tex.
 \documentclass[11pt,a4paper]{article}
 \usepackage[margin=2cm]{geometry}
-\usepackage[text]{serif4math}
+% amsmath (\operatorname) is loaded by unicode-math, not by lua-unicode-math
+% (option lum).
+\usepackage{amsmath}
+\usepackage[text,lum]{serif4math}
 % Sans serif and monospace of the Source family, for \textsf, \texttt and the
 % text alphabets \mathsf, \mathtt (the package sets only the main font).
 % FakeStretch narrows Source Code Pro, so the command names fit the lines.
@@ -58,7 +63,10 @@
 \Abc\symbb{\Up}
 \Abc\symbb{\Lo}
 \Abc\symbb{\Dig}
-\Abc\symbbit{Ddeij}
+% double-struck italic: no \symbbit with lua-unicode-math, so the names
+\texttt{\string\mitBbbD\space\string\mitBbbd\space\string\mitBbbe\space
+  \string\mitBbbi\space\string\mitBbbj}:
+  $\mitBbbD\mitBbbd\mitBbbe\mitBbbi\mitBbbj$\par
 \Abc\symsfup{\Up\Dig}
 \Abc\symsfit{\Up}
 \Abc\symbfsfup{\Up\Dig}
