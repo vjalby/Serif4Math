@@ -85,15 +85,22 @@
        amsfonts not loaded: it is not needed with\MessageBreak
        serif4math \@serifiv@noams}}
 \fi
-% With unicode-math only.
-\if@serifiv@lum\else
-  % latexsym is not needed either: unicode-math and this package redefine
-  % all its names at \begin{document}.
-  \@ifpackageloaded{latexsym}
-    {\PackageWarningNoLine{serif4math}{%
-       latexsym is not needed with serif4math:\MessageBreak
-       its symbols come from unicode-math and serif4math}}
-    {}
+% latexsym is not needed either: (lua-)unicode-math and this package
+% redefine its names.
+\@ifpackageloaded{latexsym}
+  {\PackageWarningNoLine{serif4math}{%
+     latexsym is not needed with serif4math:\MessageBreak
+     its symbols come from \@serifiv@umath\MessageBreak and serif4math}}
+  {}
+% latexsym requested later, with lua-unicode-math only: it replaces \mho,
+% \Join, \sqsubset, \sqsupset (harmless after unicode-math).
+\if@serifiv@lum
+  \disable@package@load{latexsym}
+    {\PackageWarning{serif4math}{%
+       latexsym not loaded: it is not needed with\MessageBreak
+       serif4math (its symbols come from lua-unicode-math\MessageBreak
+       and serif4math), and it is incompatible\MessageBreak
+       after lua-unicode-math}}
 \fi
 %
 %------------------ Math font ------------------%
@@ -205,6 +212,10 @@
   \Umathchardef\ntriangleright = 3 \@serifiv@fam "22EB \relax
   \Umathchardef\smallfrown     = 3 \@serifiv@fam "2322 \relax
   \Umathchardef\smallsmile     = 3 \@serifiv@fam "2323 \relax
+  % \digamma (amssymb) and \Digamma, as in unicode-math (lua-unicode-math
+  % defines neither)
+  \let\digamma\updigamma % ϝ
+  \let\Digamma\upDigamma % Ϝ
   % latexsym names, defined by LaTeX as errors (same classes as latexsym)
   \Umathchardef\Box            = 0 \@serifiv@fam "25A1 \relax
   \Umathchardef\Diamond        = 0 \@serifiv@fam "25C7 \relax
@@ -224,11 +235,13 @@
     \def\nuparrow{\csname MH_nuparrow:\endcsname}%
     \def\ndownarrow{\csname MH_ndownarrow:\endcsname}%
   \fi
-  % lua-unicode-math: no math code for U+00F0, \digamma only in its amssymb
+  % lua-unicode-math 0.11: no math code for ð and € (fixed upstream after
+  % 0.11, with the same values); skipped once € has one
   \if@serifiv@lum
-    \Umathcode"00F0              = 0 \@serifiv@fam "00F0 \relax
-    \Umathchardef\eth            = 0 \@serifiv@fam "00F0 \relax
-    \Umathchardef\digamma        = 0 \@serifiv@fam "03DD \relax
+    \ifnum\Umathcodenum"20AC="20AC % € still has LuaTeX's default code
+      \Umathcode"00F0            = 7 \@serifiv@fam "00F0 \relax % ð (\matheth)
+      \Umathcode"20AC            = 0 \@serifiv@fam "20AC \relax % € (\euro)
+    \fi
   \fi
 }
 \endinput

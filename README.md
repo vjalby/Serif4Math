@@ -20,7 +20,7 @@ Then, in your document:
 
 With the `lum` option (`lua-unicode-math` instead of `unicode-math`), four more files go in the same `tex/latex/` folder: see [With lua-unicode-math](#with-lua-unicode-math).
 
-[`tests/serif4math-example.tex`](tests/serif4math-example.tex) is a minimal example. `build/` is only needed to rebuild the font.
+[`tests/serif4math-example.tex`](tests/serif4math-example.tex) is a one-page example. `build/` is only needed to rebuild the font.
 
 The font keeps all of STIX Two Math (symbols, delimiters, operators, Greek, script, fraktur, blackboard bold, sans serif, monospace) and replaces the serif Latin letters with those of Source Serif 4:
 
@@ -65,7 +65,7 @@ To pass options to `unicode-math` (for instance `math-style=ISO`), load it befor
 \usepackage{serif4math}
 ```
 
-`tests/serif4math-example.tex` is a minimal document. Two test documents, also in `tests/`, show everything in normal and bold math: `tests/serif4math-test-latin.tex`, the glyphs taken from Source Serif 4 (widths, accents, subscripts and superscripts), and `tests/serif4math-test-alphabets.tex`, the other alphabets, the text and symbol alphabets, and the added symbols.
+`tests/serif4math-example.tex` is a one-page example document (analysis, linear algebra, systems and cases, probability, sets and alphabets, bold math). Two test documents, also in `tests/`, show everything in normal and bold math: `tests/serif4math-test-latin.tex`, the glyphs taken from Source Serif 4 (widths, accents, subscripts and superscripts), and `tests/serif4math-test-alphabets.tex`, the other alphabets, the text and symbol alphabets, and the added symbols.
 
 ### Another text font
 
@@ -116,18 +116,23 @@ Each colon symbol is a single glyph, so the colons are correctly centred on the 
 
 ### amsmath, mathtools, amssymb and latexsym
 
-`serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`. With the `lum` option, the order does not matter, and `amsmath` is not loaded automatically.
+`serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`. With the `lum` option, `amsmath` is not loaded automatically; load it (or `mathtools`) before `serif4math` too: loaded after `lua-unicode-math`, `amsmath` replaces `\longrightarrow`, `\Longleftrightarrow`, `\mapsto`, `\hookrightarrow`, `\doteq` and a few others with its own constructions ([lua-unicode-math issue #52](https://github.com/zauguin/lua-unicode-math/issues/52)).
 
 The arrows that `mathtools` assembles from pieces (`\xmapsto`, `\xhookrightarrow`, `\xhookleftarrow`) use the Serif4Math pieces (see the table above). `\nuparrow` and `\ndownarrow` (`mathtools`) work in any loading order.
 
-`amssymb` and `latexsym` are not needed (with the `lum` option, see below): `unicode-math` provides their symbols, and `serif4math` defines the names it lacks (`\square`, `\lozenge`, `\Box`, `\lhd`…, see the table above) with Serif4Math glyphs. Loaded before `serif4math`, `amssymb` is harmless, and a warning says it is not needed. Requested after `serif4math` (directly or by another package), it is not loaded, with a warning: it would otherwise stop with errors (``Command `\eth' already defined``). `latexsym` is harmless before or after `serif4math`: its names are redefined at `\begin{document}` by `unicode-math` and `serif4math`. Loaded before `serif4math`, it gives a warning that it is not needed.
+`amssymb`, `amsfonts` and `latexsym` are not needed: `unicode-math` (or `lua-unicode-math`, with the `lum` option) provides their symbols, and `serif4math` defines the names it lacks (`\square`, `\lozenge`, `\Box`, `\lhd`…, see the table above) with Serif4Math glyphs.
+
+- Loaded before `serif4math`, `amssymb` and `amsfonts` are harmless, and a warning says they are not needed. Classes that load `amsfonts`, such as `amsart`, give this warning too; their `noamsfonts` option avoids it.
+- Requested after `serif4math` (directly or by another package), `amssymb` is not loaded, with a warning: with `unicode-math` it would stop with errors (``Command `\eth' already defined``).
+- Requested after `serif4math`, `amsfonts` is not loaded either, with a warning: it would replace `\hbar`, `\ulcorner`, `\urcorner`, `\llcorner`, `\lrcorner`, `\widehat` and `\widetilde` with glyphs of the AMS fonts. With the `lum` option it is loaded: `lua-unicode-math` substitutes its own `amsfonts`, which is harmless.
+- Loaded before `serif4math`, `latexsym` is harmless, and a warning says it is not needed. Requested after, it is harmless too without the `lum` option: its names are redefined by `unicode-math` and `serif4math`. With the `lum` option, it is not loaded, with a warning: `\mho`, `\Join`, `\sqsubset` and `\sqsupset` would come from its own font.
 
 ### With lua-unicode-math
 
 [`lua-unicode-math`](https://github.com/zauguin/lua-unicode-math) is a new, experimental and faster alternative to `unicode-math`, for LuaLaTeX only (version 0.11 or later, in TeX Live 2026). The `lum` option uses it instead of `unicode-math`:
 
 ```latex
-\usepackage{amsmath}               % optional (not loaded by lua-unicode-math)
+\usepackage{amsmath}               % optional (not loaded by lua-unicode-math), before serif4math
 \usepackage[lum,text]{serif4math}
 ```
 
@@ -144,7 +149,7 @@ It needs four more files, in the same `tex/latex/` folder as `serif4math.sty`:
 
 The `lum` option is set automatically when `lua-unicode-math` is already loaded (directly or by a `lum-*` package). It is ignored, with a warning, when `unicode-math` is already loaded (`lua-unicode-math` cannot be loaded after it), and with XeLaTeX.
 
-The same as without `lum`: the `text` option, `\setboldmathrm` with another text font, `\mathcal` in chancery and `\mathscr` in roundhand (here through the variation sequences of the font), `\boldmath` with `Serif4Math-Bold.otf` and its optical sizes, and the added commands. The package also defines `\eth` (and ð typed in math) and `\digamma`: `lua-unicode-math` gives ð no math code and defines `\digamma` only in its own `amssymb`.
+The same as without `lum`: the `text` option, `\setboldmathrm` with another text font, `\mathcal` in chancery and `\mathscr` in roundhand (here through the variation sequences of the font), `\boldmath` with `Serif4Math-Bold.otf` and its optical sizes, and the added commands. The package also gives ð and € a math code, so that they work typed in math and through `\eth` and `\euro`, and defines `\digamma` and `\Digamma` (as `\updigamma` and `\upDigamma`, like `unicode-math`): `lua-unicode-math` 0.11 gives ð and € no math code, defines `\digamma` only in its own `amssymb` and does not define `\Digamma`. About a hundred rarer characters of `unicode-math-table` have no math code either with `lua-unicode-math` 0.11 (bracket pieces such as ⎛, geometric shapes, ␣, ♪…): typed in math, or through their commands, they come from Latin Modern or are missing. This is fixed in the development version of `lua-unicode-math`.
 
 ## Changes to STIX Two Math
 
@@ -203,8 +208,8 @@ The font is built from STIX Two Math 2.13 and Source Serif 4 (4.005) with a Pyth
 
 | File | Command |
 |---|---|
-| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 13` |
-| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 13 bold` |
+| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 14` |
+| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 14 bold` |
 
 The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 0.NN") and the CFF. The second argument, `bold`, selects the bold weight.
 
@@ -254,8 +259,8 @@ The source fonts are not part of the repository. Put them in `build/sources/`:
 ### Building
 
 ```sh
-python3 build/build.py 13          # Regular
-python3 build/build.py 13 bold     # Bold
+python3 build/build.py 14          # Regular
+python3 build/build.py 14 bold     # Bold
 ```
 
 Each build takes about fifteen seconds. It writes the font to `fonts/` and a report to `build/out/build-report-<Style>.json`. The report lists the replaced code points, the modified MATH constants, the italic corrections and the MathKern values.
@@ -386,8 +391,8 @@ This is the Unicode convention (variation sequences FE00 chancery / FE01 roundha
 3. Keeps the STIX ss01 as it is (the chancery script stays optional), and gives the ss01 glyphs the `ssty` and `dtls` substitutions of their base glyph. If `FREEZE_SS01` is True, it freezes ss01 in the cmap instead and adds `ss19`.
 4. Adds the `ssty` variants of the Source glyphs.
 5. Bold: points Greek, script and fraktur to the real STIX bold glyphs.
-6. Encodes the unencoded amssymb glyphs, then builds the colons and ≝.
-7. Bold: emboldens the other STIX glyphs (skia-pathops: union of the glyph and its stroked outline).
+6. Encodes the unencoded amssymb glyphs and the hook pieces of the arrows, then builds the colons and ≝.
+7. Bold: emboldens the other STIX glyphs (skia-pathops: union of the glyph and its stroked outline). Then, in both weights, copies the bar piece of ↦ for `\mapstochar`.
 8. Updates the CFF, the cmap (with the FE00/FE01 sequences of the script letters) and GDEF, then the MATH table (constants, accent attachment, italic corrections, MathKern), the `name` table, OS/2 and `head`.
 9. Saves, then subroutinizes with cffsubr.
 

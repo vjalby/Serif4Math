@@ -10,16 +10,18 @@
 
 - `\mapstochar`, `\lhook` and `\rhook` use these glyphs. They were left to the old positions: with `unicode-math`, `\xmapsto` began with a 7 and the hooks were those of Computer Modern; with `lua-unicode-math`, all three were Computer Modern pieces.
 - `\nuparrow` and `\ndownarrow` (`mathtools`) work when `mathtools` is loaded before the package. They stopped with an error (“constructed from \nrightarrow, which is not provided”).
-- With `lum`: `\eth` (and ð typed in math) and `\digamma` work. `lua-unicode-math` gives ð no math code and defines `\digamma` only in its own `amssymb`.
+- With `lum`: `\eth` (and ð typed in math), € typed in math (and `\euro`), `\digamma` and `\Digamma` work. `lua-unicode-math` 0.11 gives ð and € no math code (€ came from Latin Modern), defines `\digamma` only in its own `amssymb` and does not define `\Digamma` (`unicode-math` does).
+- `amsfonts` loaded before the package gives a warning that it is not needed, like `amssymb`. Requested after the package, it is not loaded, with a warning: it replaced `\hbar`, `\ulcorner`, `\urcorner`, `\llcorner`, `\lrcorner`, `\widehat` and `\widetilde` with glyphs of the AMS fonts. With `lum`, it is loaded (the `lua-unicode-math` version is harmless).
 
 - New option `lum`: `lua-unicode-math` instead of `unicode-math` (LuaLaTeX only, `lua-unicode-math` 0.11 or later). Same `text` option and same added commands. `\mathcal` and `\mathscr` use the variation sequences of the fonts 0.13; `\boldmath` uses `Serif4Math-Bold.otf` with its optical sizes. `amsmath` is not loaded automatically in this mode, as with `lua-unicode-math` alone.
 - The `lum` option is set automatically when `lua-unicode-math` is already loaded. It is ignored, with a warning, when `unicode-math` is already loaded, and with XeLaTeX.
 - `latexsym` loaded before the package gives a warning that it is not needed (it is harmless).
+- With `lum`, `amssymb`, `amsfonts` and `latexsym` give the same warning when loaded before, with `lua-unicode-math` named in the message, and `amssymb` requested after is not loaded. `latexsym` requested after is not loaded either, with a warning: it replaced `\mho`, `\Join`, `\sqsubset` and `\sqsupset` with the glyphs of its own font.
 - Needs the fonts 0.14.
 
 **New files** for the `lum` option: `lum-serif4math.sty`, which only sets Serif4Math as the math font of `lua-unicode-math` (like the `lum-*` packages of `lua-unicode-math`, it can be used alone), and its font definition files `tuserif4math.fd`, `tuserif4math-sf.fd`, `tuserif4math-ssf.fd`.
 
-**Documentation**: README section “With lua-unicode-math”.
+**Documentation**: README section “With lua-unicode-math”; section “amsmath, mathtools, amssymb and latexsym”: `amsfonts`, and `amsmath` loaded before the package with `lum` too. `tests/serif4math-example.tex`: a fuller one-page example.
 
 ## 0.13 (2026-12-01)
 

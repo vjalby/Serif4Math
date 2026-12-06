@@ -1,14 +1,120 @@
-% Minimal example for Serif4Math. Compile with lualatex.
-\documentclass{article}
-\usepackage{amsmath}             % optional, load it before serif4math
+% Example for Serif4Math, on one page. Compile with lualatex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amsthm}          % optional, load them before serif4math
+\usepackage{mathtools}               % optional, before serif4math too
 \usepackage[text,lum]{serif4math}    % [text]: Source Serif 4 as the text font too
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\Var}{Var}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\setlength\parindent{0pt}
+\setlength\parskip{4pt plus 1pt}
+\pagestyle{empty}
+% compact section headings, to stay on one page
+\newcommand\Section[1]{\par\medskip{\large\bfseries #1}\par\smallskip}
+
 \begin{document}
-Let $f\colon \mathbb{R}\to\mathbb{R}$ and $x_n \coloneq \frac{1}{n}$. Then
+{\Large\bfseries Serif4Math}\par
+{\itshape STIX Two Math with the letters and digits of Source Serif 4}\par
+
+\Section{Analysis}
+Let $f\colon I\to\mathbb{R}$ be of class $\mathcal{C}^{n+1}$ on an open interval
+$I\ni a$. For every $x\in I$ there is $\xi$ between $a$ and $x$ such that
 \[
-  \int_0^1 f(x)\,\symup{d}x = \sum_{k=1}^{\infty} \frac{a_k}{k^2},
-  \qquad \mathcal{L} \ne \mathscr{L},
-  \qquad \symbf{A}\symbfit{x} = \symbf{0},
-  \qquad A \varsubsetneq B .
+  f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x-a)^k
+       + \frac{f^{(n+1)}(\xi)}{(n+1)!}\,(x-a)^{n+1},
+  \qquad
+  \int_{-\infty}^{+\infty} \mathrm{e}^{-x^2}\,\mathrm{d}x = \sqrt{\pi}.
 \]
-{\boldmath $\displaystyle \hat{\alpha}_i \coloneq \sqrt[3]{x^2+y^2}$}
+\begin{theorem}[Dominated convergence]
+Let $(f_n)_{n\in\mathbb{N}}$ converge pointwise to $f$, with
+$\abs{f_n}\le g$ for all $n$ and $\int_X g\,\mathrm{d}\mu<\infty$. Then
+$\lim_{n\to\infty}\int_X f_n\,\mathrm{d}\mu = \int_X f\,\mathrm{d}\mu$.
+\end{theorem}
+
+\Section{Linear algebra}
+\begin{definition}
+A matrix $A\in\mathcal{M}_n(\mathbb{K})$ is diagonalizable if there are
+$P\in\mathrm{GL}_n(\mathbb{K})$ and $D=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$
+with $A = PDP^{-1}$.
+\end{definition}
+\[
+  A = \begin{pmatrix} 2 & 1 & 0\\ 1 & 2 & 1\\ 0 & 1 & 2 \end{pmatrix},
+  \qquad
+  \det(A-\lambda I_3) = (2-\lambda)\bigl(\lambda^2-4\lambda+2\bigr),
+  \qquad
+  \norm{\symbf{u}+\symbf{v}}^2 \le \bigl(\norm{\symbf{u}}+\norm{\symbf{v}}\bigr)^2.
+\]
+
+\Section{Systems, cases and identities}
+\[
+  \left\{
+  \begin{aligned}
+    x + 2y - z &= 1\\
+    2x - y + 3z &= 0\\
+    x + y + z &= 4
+  \end{aligned}
+  \right.
+  \qquad
+  \abs{x} =
+  \begin{cases}
+    x & \text{if } x\ge 0,\\
+    -x & \text{if } x<0,
+  \end{cases}
+  \qquad
+  \frac{\mathrm{d}}{\mathrm{d}x}\arctan x = \frac{1}{1+x^2}.
+\]
+\[
+  \sum_{k=0}^{n}\binom{n}{k} = 2^n,
+  \qquad
+  \zeta(s) = \prod_{p\ \text{prime}} \frac{1}{1-p^{-s}}\quad (\operatorname{Re} s>1),
+  \qquad
+  \lim_{x\to 0}\frac{\sin x}{x} = 1.
+\]
+
+\Section{Probability and economics}
+If $X\sim\mathcal{N}(\mu,\sigma^2)$, its density and moments are
+\[
+  \varphi(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\Bigl(-\frac{(x-\mu)^2}{2\sigma^2}\Bigr),
+  \qquad
+  \mathbb{E}[X]=\mu, \qquad \Var(X)=\mathbb{E}\bigl[(X-\mu)^2\bigr]=\sigma^2.
+\]
+A capital $C_0 = 1\,000\,€$ invested at the rate $r$ for $n$ years gives
+\begin{equation}
+  C_n = C_0\,(1+r)^n,
+  \qquad
+  \text{e.g.}\quad C_{10} = 1\,000\,(1{.}03)^{10} \approx 1\,343{.}92\,€.
+\end{equation}
+\begin{proposition}
+The present value of an annuity of $a$\,€ paid at the end of each of $n$ years is
+\[
+  V_0 = \sum_{k=1}^{n} \frac{a}{(1+r)^k}
+      = a\,\frac{1-(1+r)^{-n}}{r}
+  \xrightarrow[\;n\to\infty\;]{} \frac{a}{r}.
+\]
+\end{proposition}
+
+\Section{Sets, logic and alphabets}
+For a set $E$ and $\mathscr{F}\subseteq\mathcal{P}(E)$:
+$\forall A\in\mathscr{F},\ \exists B\in\mathscr{F},\ A\varsubsetneq B$;
+let $\mathcal{U}\coloneq\{x\in\mathbb{Q} : x^2<2\}$ and
+$\mathfrak{g}=\mathfrak{sl}_2(\mathbb{C})$.
+Nested indices take the optical sizes of Source Serif 4:
+$x_{n_k}$, $a_{i_{j}}^{2}$, $\mathrm{e}^{\mathrm{i}\theta}$, $V_{\!n}$, $W_{\!j}$, $Y_{\!k}$.
+\[
+  \mathcal{ABCDEF}\ \mathscr{ABCDEF}\ \mathfrak{ABCDEF}\ \mathbb{ABCDEF}\
+  \symsfup{ABC}\ \symtt{ABC}\
+  \alpha\beta\gamma\delta\varepsilon\vartheta\ \Gamma\Delta\Theta\Lambda\Xi\Omega\
+  \hat{\imath}\,\vec{v}\,\tilde{n}\,\bar{z}\ \hbar\ \ell\ \partial\ \nabla
+\]
+{\boldmath
+\textbf{Bold math.} $\displaystyle
+  \hat{\alpha}_i \coloneq \sqrt[3]{x^2+y^2},\quad
+  \int_0^1 \frac{\mathrm{d}t}{1+t^2} = \frac{\pi}{4},\quad
+  \mathcal{L}\ne\mathscr{L},\quad
+  f\colon E\hookrightarrow F,\ x\mapsto x+1$.\par}
 \end{document}
