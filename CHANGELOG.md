@@ -1,15 +1,21 @@
 # Changelog
 
-## 0.14 (2026-12-05)
+## 0.14 (2026-12-06)
 
-**Fonts**: unchanged (still 0.13).
+**Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)
+
+- Three pieces of the STIX extensible arrows are encoded, for the arrows that `amsmath` and `mathtools` assemble (`\xmapsto`, `\xhookrightarrow`, `\xhookleftarrow`): U+E420 the bar of ↦, U+E421 and U+E422 the hooks of ↪ and ↩. The bar is a copy of the STIX piece with a smaller advance width, so that `\xmapsto` has no gap and `\xmapsto{}` is as wide as ↦. No other change: glyph order (the new glyph is the last), outlines, metrics and MATH table as in 0.13.
 
 **Package** (`serif4math.sty`)
+
+- `\mapstochar`, `\lhook` and `\rhook` use these glyphs. They were left to the old positions: with `unicode-math`, `\xmapsto` began with a 7 and the hooks were those of Computer Modern; with `lua-unicode-math`, all three were Computer Modern pieces.
+- `\nuparrow` and `\ndownarrow` (`mathtools`) work when `mathtools` is loaded before the package. They stopped with an error (“constructed from \nrightarrow, which is not provided”).
+- With `lum`: `\eth` (and ð typed in math) and `\digamma` work. `lua-unicode-math` gives ð no math code and defines `\digamma` only in its own `amssymb`.
 
 - New option `lum`: `lua-unicode-math` instead of `unicode-math` (LuaLaTeX only, `lua-unicode-math` 0.11 or later). Same `text` option and same added commands. `\mathcal` and `\mathscr` use the variation sequences of the fonts 0.13; `\boldmath` uses `Serif4Math-Bold.otf` with its optical sizes. `amsmath` is not loaded automatically in this mode, as with `lua-unicode-math` alone.
 - The `lum` option is set automatically when `lua-unicode-math` is already loaded. It is ignored, with a warning, when `unicode-math` is already loaded, and with XeLaTeX.
 - `latexsym` loaded before the package gives a warning that it is not needed (it is harmless).
-- Without `lum`: no other change.
+- Needs the fonts 0.14.
 
 **New files** for the `lum` option: `lum-serif4math.sty`, which only sets Serif4Math as the math font of `lua-unicode-math` (like the `lum-*` packages of `lua-unicode-math`, it can be used alone), and its font definition files `tuserif4math.fd`, `tuserif4math-sf.fd`, `tuserif4math-ssf.fd`.
 

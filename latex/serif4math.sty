@@ -6,7 +6,7 @@
 %% Engine: LuaLaTeX (tested) or XeLaTeX; option lum: LuaLaTeX only.
 %% Licence: LaTeX Project Public License 1.3c (the fonts: SIL OFL 1.1).
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{serif4math}[2026/12/05 v0.14 STIX Two Math adapted to Source Serif 4]
+\ProvidesPackage{serif4math}[2026/12/06 v0.14 STIX Two Math adapted to Source Serif 4]
 %
 \RequirePackage{iftex}[2019/10/24]
 \RequireTUTeX
@@ -49,21 +49,44 @@
     {}
 \fi
 %
-%------------------ amssymb and latexsym ------------------%
+%------------------ amssymb, amsfonts and latexsym ------------------%
 %
-% With unicode-math only (lua-unicode-math loads its own amssymb).
+% amssymb and amsfonts are not needed: (lua-)unicode-math provides their
+% symbols and this package defines the names it lacks (below).
+% lua-unicode-math substitutes its own amssymb and amsfonts when requested.
+\if@serifiv@lum
+  \def\@serifiv@umath{lua-unicode-math}
+  \def\@serifiv@noams{(its symbols come from lua-unicode-math\MessageBreak
+    and serif4math)}
+\else
+  \def\@serifiv@umath{unicode-math}
+  \def\@serifiv@noams{(its symbols come from unicode-math and\MessageBreak
+    serif4math), and it is incompatible\MessageBreak after unicode-math}
+\fi
+% Loaded before: one warning (amssymb loads amsfonts).
+\let\@serifiv@amsbefore\@empty
+\@ifpackageloaded{amsfonts}{\def\@serifiv@amsbefore{amsfonts}}{}
+\@ifpackageloaded{amssymb}{\def\@serifiv@amsbefore{amssymb}}{}
+\ifx\@serifiv@amsbefore\@empty\else
+  \PackageWarningNoLine{serif4math}{%
+    \@serifiv@amsbefore\space is not needed with serif4math:\MessageBreak
+    its symbols come from \@serifiv@umath\MessageBreak and serif4math}
+\fi
+% Requested later: not loaded (no effect if already loaded).
+\disable@package@load{amssymb}
+  {\PackageWarning{serif4math}{%
+     amssymb not loaded: it is not needed with\MessageBreak
+     serif4math \@serifiv@noams}}
+% amsfonts with unicode-math only: it replaces \hbar, \widehat...
+% (lua-unicode-math's substitute is harmless).
 \if@serifiv@lum\else
-  % amssymb is not needed: unicode-math provides its symbols and this
-  % package defines the names it lacks (below).
-  \@ifpackageloaded{amssymb}
-    {\PackageWarningNoLine{serif4math}{%
-       amssymb is not needed with serif4math:\MessageBreak
-       its symbols come from unicode-math and serif4math}}
-    {\disable@package@load{amssymb}
-       {\PackageWarning{serif4math}{%
-          amssymb not loaded: it is not needed with\MessageBreak
-          serif4math (its symbols come from unicode-math and\MessageBreak
-          serif4math), and it is incompatible after unicode-math}}}
+  \disable@package@load{amsfonts}
+    {\PackageWarning{serif4math}{%
+       amsfonts not loaded: it is not needed with\MessageBreak
+       serif4math \@serifiv@noams}}
+\fi
+% With unicode-math only.
+\if@serifiv@lum\else
   % latexsym is not needed either: unicode-math and this package redefine
   % all its names at \begin{document}.
   \@ifpackageloaded{latexsym}
@@ -190,5 +213,22 @@
   \Umathchardef\unlhd          = 2 \@serifiv@fam "22B4 \relax
   \Umathchardef\unrhd          = 2 \@serifiv@fam "22B5 \relax
   \Umathchardef\leadsto        = 3 \@serifiv@fam "2933 \relax % wave, as latexsym
+  % arrow pieces of amsmath/mathtools constructions (\xmapsto, \xhook...),
+  % STIX assembly pieces encoded at U+E420-E422 (kernel: Computer Modern)
+  \Umathchardef\mapstochar     = 3 \@serifiv@fam "E420 \relax
+  \Umathchardef\lhook          = 3 \@serifiv@fam "E421 \relax
+  \Umathchardef\rhook          = 3 \@serifiv@fam "E422 \relax
+  % mathtools \nuparrow, \ndownarrow: its own test may run before
+  % unicode-math defines \nrightarrow, \nleftarrow
+  \ifcsname MH_nuparrow:\endcsname
+    \def\nuparrow{\csname MH_nuparrow:\endcsname}%
+    \def\ndownarrow{\csname MH_ndownarrow:\endcsname}%
+  \fi
+  % lua-unicode-math: no math code for U+00F0, \digamma only in its amssymb
+  \if@serifiv@lum
+    \Umathcode"00F0              = 0 \@serifiv@fam "00F0 \relax
+    \Umathchardef\eth            = 0 \@serifiv@fam "00F0 \relax
+    \Umathchardef\digamma        = 0 \@serifiv@fam "03DD \relax
+  \fi
 }
 \endinput

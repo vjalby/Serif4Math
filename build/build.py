@@ -76,6 +76,15 @@ AMS_EXTRAS = [  # (command, STIX glyph, Serif4Math code point)
     ('smallsetminus', 'uni2216.var', 0xE40A),   # since v12; STIX cv04 of U+2216
 ]
 
+# Arrow pieces for amsmath/mathtools constructions (\xmapsto, \xhookrightarrow,
+# \xhookleftarrow): the STIX MATH assembly pieces, encoded as they are
+ARROW_PIECES = [  # (command, STIX glyph, Serif4Math code point)
+    ('lhook', 'uni21AA.endl', 0xE421), ('rhook', 'uni21A9.endr', 0xE422),
+]
+# \mapstochar: copy of the STIX piece (bar + stub) with a small advance, so
+# that the minus of \xmapsto covers the stub and \xmapsto{} is as wide as ↦
+MAPSTO_PIECE = ('uni21A6.endl', 'uni21A6.endl.s4', 0xE420)  # source, copy, code
+
 # MathKern (bottom-right cut-ins): letters and settings
 KERN_LETTERS = ['V', 'W', 'Y']
 KERN_BANDS = [(-200, 120), (120, 250), (250, 380)]   # height bands (units)
@@ -419,8 +428,8 @@ def main():
                 cmap_updates[c] = g
                 report['cmap'][f'U+{c:04X}'] = f'{g} (STIX bold)'
 
-    # --- amssymb variants: encode the unencoded STIX glyphs
-    for cmd, g, code in AMS_EXTRAS:
+    # --- amssymb variants and arrow pieces: encode the unencoded STIX glyphs
+    for cmd, g, code in AMS_EXTRAS + ARROW_PIECES:
         assert g in order and code not in stix_cmap, (g, hex(code))
         cmap_updates[code] = g
         report['cmap'][f'U+{code:04X}'] = f'{g} (\\{cmd})'
@@ -504,6 +513,23 @@ def main():
             if g in new_glyph_info:
                 new_glyph_info[g]['xmax'] = eb.bounds[2]
         report['embolden'] = f'{len(targets)} STIX glyphs emboldened by {EMBOLDEN}'
+
+    # --- \mapstochar piece (after emboldening: copies the final outline).
+    # amsmath's \arrowfill@ backs up 14 mu (2 x -7 mu) after \mapstochar\relbar;
+    # with an empty label the → tail then starts at the bar's left edge.
+    src_g, name, code = MAPSTO_PIECE
+    assert src_g in order and code not in stix_cmap, (src_g, hex(code))
+    upem = stix['head'].unitsPerEm
+    width = (round(14 * upem / 18) - hmtx['uni2212'][0]
+             + hmtx[src_g][1] - hmtx['uni2192'][1])
+    pen = T2CharStringPen(width - private.nominalWidthX, None); bp = BoundsPen(None)
+    newcs[src_g].draw(pen); newcs[src_g].draw(bp)
+    newcs[name] = pen.getCharString(private=private, globalSubrs=cff.GlobalSubrs)
+    hmtx[name] = (width, hmtx[src_g][1])
+    order.append(name)
+    new_glyph_info[name] = {'width': width, 'lb': 0, 'rb': 0, 'xmax': bp.bounds[2]}
+    cmap_updates[code] = name
+    report['cmap'][f'U+{code:04X}'] = f'{name} (\\mapstochar, copy of {src_g}, width {width})'
 
     # --- CFF
     td.CharStrings = newcs

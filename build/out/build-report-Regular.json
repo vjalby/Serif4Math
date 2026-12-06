@@ -1,7 +1,7 @@
 {
  "glyphs": {
-  "total": 7527,
-  "new": 767
+  "total": 7528,
+  "new": 768
  },
  "cmap": {
   "U+1D434": "S4it.A",
@@ -267,6 +267,8 @@
   "U+E408": "uni2225.var (\\shortparallel)",
   "U+E409": "uni2226.var (\\nshortparallel)",
   "U+E40A": "uni2216.var (\\smallsetminus)",
+  "U+E421": "uni21AA.endl (\\lhook)",
+  "U+E422": "uni21A9.endr (\\rhook)",
   "U+E410": "colon.colondash (\\colondash = :-)",
   "U+E411": "colon.Colondash (\\Colondash = ::-)",
   "U+E412": "colon.dashcolon (\\dashcolon = -:)",
@@ -280,7 +282,8 @@
   "U+E41A": "colon.simcolon (\\simcolon = ~:)",
   "U+E41B": "colon.Approxcolon (\\Approxcolon = ~~::)",
   "U+E41C": "colon.Simcolon (\\Simcolon = ~::)",
-  "U+225D": "uni225D.s4 (def in SourceSerif4Caption, scale 0.45; STIX: 17-704)"
+  "U+225D": "uni225D.s4 (def in SourceSerif4Caption, scale 0.45; STIX: 17-704)",
+  "U+E420": "uni21A6.endl.s4 (\\mapstochar, copy of uni21A6.endl, width 58)"
  },
  "kerns": {
   "S4it.V": {

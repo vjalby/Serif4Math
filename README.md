@@ -110,12 +110,15 @@ The package defines the following commands. They are set at `\begin{document}`, 
 | `\approxcolon` `\Approxcolon` `\simcolon` `\Simcolon` `\dblcolon` | ≈: ≈∷ ∼: ∼∷ ∷ |
 | `\square` `\blacksquare` `\lozenge` `\blacklozenge` `\circledS` `\circledR` `\centerdot` `\doublecap` `\doublecup` `\circlearrowleft` `\circlearrowright` `\restriction` `\dashrightarrow` (`\dasharrow`) `\dashleftarrow` `\thicksim` `\thickapprox` `\varpropto` `\doteqdot` `\llless` `\gggtr` `\ntriangleleft` `\ntriangleright` `\smallfrown` `\smallsmile` | `amssymb` names that `unicode-math` does not define: □ ■ ◊ ⧫ Ⓢ Ⓡ ⬝ ⋒ ⋓ ↺ ↻ ↾ ⇢ ⇠ ∼ ≈ ∝ ≑ ⋘ ⋙ ⋪ ⋫ ⌢ ⌣ |
 | `\Box` `\Diamond` `\lhd` `\rhd` `\unlhd` `\unrhd` `\leadsto` | `latexsym` names: □ ◇ ⊲ ⊳ ⊴ ⊵ ⤳ |
+| `\mapstochar` `\lhook` `\rhook` | pieces of the arrows assembled by `amsmath` and `mathtools` (`\xmapsto`, `\xhookrightarrow`, `\xhookleftarrow`): the bar of ↦ and the hooks of ↪ ↩ |
 
 Each colon symbol is a single glyph, so the colons are correctly centred on the math axis. The symbol ≝ (`\eqdef`) is set with the bars of STIX and "def" in Source Serif 4 Caption.
 
 ### amsmath, mathtools, amssymb and latexsym
 
 `serif4math` needs neither `amsmath` nor `mathtools`. Both work with it. As always with `unicode-math`, load them before it, i.e. before `serif4math`. With the `lum` option, the order does not matter, and `amsmath` is not loaded automatically.
+
+The arrows that `mathtools` assembles from pieces (`\xmapsto`, `\xhookrightarrow`, `\xhookleftarrow`) use the Serif4Math pieces (see the table above). `\nuparrow` and `\ndownarrow` (`mathtools`) work in any loading order.
 
 `amssymb` and `latexsym` are not needed (with the `lum` option, see below): `unicode-math` provides their symbols, and `serif4math` defines the names it lacks (`\square`, `\lozenge`, `\Box`, `\lhd`…, see the table above) with Serif4Math glyphs. Loaded before `serif4math`, `amssymb` is harmless, and a warning says it is not needed. Requested after `serif4math` (directly or by another package), it is not loaded, with a warning: it would otherwise stop with errors (``Command `\eth' already defined``). `latexsym` is harmless before or after `serif4math`: its names are redefined at `\begin{document}` by `unicode-math` and `serif4math`. Loaded before `serif4math`, it gives a warning that it is not needed.
 
@@ -128,7 +131,7 @@ Each colon symbol is a single glyph, so the colons are correctly centred on the 
 \usepackage[lum,text]{serif4math}
 ```
 
-It needs the fonts 0.13 or later and four more files, in the same `tex/latex/` folder as `serif4math.sty`:
+It needs four more files, in the same `tex/latex/` folder as `serif4math.sty`:
 
 | File | Contents |
 |---|---|
@@ -141,7 +144,7 @@ It needs the fonts 0.13 or later and four more files, in the same `tex/latex/` f
 
 The `lum` option is set automatically when `lua-unicode-math` is already loaded (directly or by a `lum-*` package). It is ignored, with a warning, when `unicode-math` is already loaded (`lua-unicode-math` cannot be loaded after it), and with XeLaTeX.
 
-The same as without `lum`: the `text` option, `\setboldmathrm` with another text font, `\mathcal` in chancery and `\mathscr` in roundhand (here through the variation sequences of the font), `\boldmath` with `Serif4Math-Bold.otf` and its optical sizes, and the added commands.
+The same as without `lum`: the `text` option, `\setboldmathrm` with another text font, `\mathcal` in chancery and `\mathscr` in roundhand (here through the variation sequences of the font), `\boldmath` with `Serif4Math-Bold.otf` and its optical sizes, and the added commands. The package also defines `\eth` (and ð typed in math) and `\digamma`: `lua-unicode-math` gives ð no math code and defines `\digamma` only in its own `amssymb`.
 
 ## Changes to STIX Two Math
 
@@ -187,6 +190,7 @@ In short: lower subscripts and higher superscripts, text-style fractions closer 
 
 - U+E400–E40A: `amssymb` variants that STIX has only as unencoded glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`, `\smallsetminus`…);
 - U+E410–E41C: colon symbols precomposed as single glyphs (`\colondash`, `\Colonapprox`…);
+- U+E420–E422: pieces of the STIX extensible arrows, for `\mapstochar`, `\lhook` and `\rhook` (the bar of ↦ is a copy with a smaller advance width, the hooks are the STIX pieces themselves);
 - ≝ (U+225D) redrawn with the STIX bars and "def" in Source Serif 4 Caption.
 
 **Added variation sequences**: script letters + U+FE00 (chancery) or U+FE01 (roundhand). The chancery glyphs reached this way have the optical sizes (`ssty`) and dotless forms (`dtls`) of their base letters.
@@ -352,7 +356,9 @@ All adjustable values are at the top of the script.
 
 - `AMS_EXTRAS`: unencoded STIX glyphs (`\lvertneqq`, `\varsubsetneq`, `\shortmid`…), encoded at U+E400–E40A.
 - `COLON_GLYPHS`: mathtools colon symbols (≥ 2022), precomposed at U+E410–E41C with the geometry of the STIX ≔ (`build_colon_glyph`).
-- The commands for both are defined in `latex/serif4math.sty`.
+- `ARROW_PIECES`: the hook pieces of the STIX assemblies of ↪ and ↩ (`uni21AA.endl`, `uni21A9.endr`), encoded at U+E421–E422 for `\lhook` and `\rhook`.
+- `MAPSTO_PIECE`: the bar piece of ↦ (`uni21A6.endl`, bar and a stub of shaft), copied as `uni21A6.endl.s4` at U+E420 for `\mapstochar`. The copy is made after emboldening (Bold), and its advance width is computed so that the minus of `\xmapsto` covers the stub and, with an empty label, the arrow tail starts at the bar: 14 mu (the back-up of `amsmath`'s `\arrowfill@`) − advance of − + left bearing of the piece − left bearing of →, i.e. 58 in both weights. The STIX pieces themselves are not changed: the MATH table uses them for the extensible arrows.
+- The commands for all of them are defined in `latex/serif4math.sty`.
 - ≝ (U+225D, glyph `uni225D.s4`): STIX bars and "def" in SourceSerif4Caption (Regular or Bold). Settings: `DEF_SCALE` (0.45, size of "def") and `TRACK` (−20, letter spacing, in `main()`).
 
 #### Script: \mathscr and \mathcal
