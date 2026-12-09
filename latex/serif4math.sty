@@ -6,7 +6,7 @@
 %% Engine: LuaLaTeX (tested) or XeLaTeX; option lum: LuaLaTeX only.
 %% Licence: LaTeX Project Public License 1.3c (the fonts: SIL OFL 1.1).
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{serif4math}[2026/12/06 v0.14 STIX Two Math adapted to Source Serif 4]
+\ProvidesPackage{serif4math}[2026/12/09 v0.14a STIX Two Math adapted to Source Serif 4]
 %
 \RequirePackage{iftex}[2019/10/24]
 \RequireTUTeX
@@ -113,22 +113,22 @@
 \else
   \PassOptionsToPackage{warnings-off={mathtools-colon}}{unicode-math}
   \RequirePackage{unicode-math}
-  % Family of the added symbols (below).
-  \let\@serifiv@fam\symsymbols
-\fi
-%
-\if@serifiv@text
-  \setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
-    ItalicFont=*-RegularIt, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
-\fi
-\if@serifiv@lum\else
   \setmathfont{Serif4Math-Regular.otf}
   \setmathfont{Serif4Math-Bold.otf}[version=bold]
   \setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1,
     BoldFont=Serif4Math-Bold.otf]
+  % Family of the added symbols (below).
+  \let\@serifiv@fam\symsymbols
 \fi
-% Text alphabets (\mathrm, \mathit, \mathbf, operators) of \boldmath:
+%
+%------------------ Text font ------------------%
+%
+% After the math font (unicode-math): \mathrm keeps ligatures and kerning.
 \if@serifiv@text
+  \setmainfont{SourceSerif4}[Extension=.otf, UprightFont=*-Regular,
+    ItalicFont=*-RegularIt, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+  % Text alphabets (\mathrm, \mathit, \mathbf, operators) of \boldmath;
+  % after \setmathfont, whose version=bold resets them.
   \setboldmathrm{SourceSerif4}[Extension=.otf, UprightFont=*-Bold,
     ItalicFont=*-BoldIt, BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
 \fi
