@@ -1,0 +1,633 @@
+% serif4math.tex: user guide of the Serif4Math fonts and package.
+% Compile with lualatex (twice). Needs the installed fonts and package, and
+% STIX Two Math, Source Serif 4, Source Sans 3, Source Code Pro (TeX Live).
+\documentclass[11pt,a4paper]{article}
+\usepackage[british]{babel}
+\usepackage[margin=25mm]{geometry}
+\usepackage{mathtools}
+\usepackage[text]{serif4math}
+\usepackage{array,booktabs,longtable}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks,urlcolor=linkblue,linkcolor=linkblue]{hyperref}
+
+\newcommand*\GuideVersion{0.14a}
+\newcommand*\GuideDate{2026-12-09}
+\newcommand*\Repo{https://github.com/vjalby/Serif4Math}
+
+\hypersetup{
+  pdftitle={The Serif4Math fonts and package},
+  pdfauthor={The Serif4Math Authors},
+  pdfsubject={OpenType math font: STIX Two Math adapted to Source Serif 4},
+  pdfkeywords={Serif4Math, Source Serif 4, STIX Two Math, OpenType, MATH, unicode-math},
+}
+
+% The package sets only the main font
+\setsansfont{SourceSans3}[Extension=.otf, Scale=MatchLowercase,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\setmonofont{SourceCodePro}[Extension=.otf, Scale=MatchLowercase, FakeStretch=0.9,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+
+% STIX Two Math, for the comparison only; this resets \mathcal, so its line
+% is repeated
+\setmathfont{STIXTwoMath-Regular.otf}[version=stix]
+\setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1,
+  BoldFont=Serif4Math-Bold.otf]
+
+% The math font as a text font, for the glyph samples
+\newfontfamily\SFM{Serif4Math-Regular.otf}[NFSSFamily=sfmbase]
+\newfontfamily\SFMsm{Serif4Math-Regular.otf}[NFSSFamily=sfmsm, Script=Math, RawFeature={ssty=1}]
+\newfontfamily\SFMcap{Serif4Math-Regular.otf}[NFSSFamily=sfmcap, Script=Math, RawFeature={ssty=2}]
+
+\definecolor{codeink}{HTML}{7A1F1F}
+\definecolor{linkblue}{HTML}{1A5FB4}
+\definecolor{softgrey}{gray}{0.45}
+\definecolor{rulegrey}{gray}{0.75}
+
+\DefineVerbatimEnvironment{code}{Verbatim}{formatcom=\color{codeink},
+  samepage=true, fontsize=\small, xleftmargin=1.5em, frame=leftline,
+  rulecolor=\color{rulegrey}, framesep=1em}
+\fvset{formatcom=\color{codeink}}
+\DefineShortVerb{\"}
+
+\newcommand*\pkg[1]{\textsf{#1}}
+\newcommand*\file[1]{\texttt{#1}}
+\newcommand*\opt[1]{\texttt{#1}}
+\newcommand*\cmd[1]{\texttt{\textbackslash #1}}
+
+\ExplSyntaxOn
+% One symbol: glyph, name; #1 = code point shown or not
+\cs_new_protected:Npn \guide_symbol:nN #1#2
+  {
+    \mbox
+      {
+        \makebox[2em][l]{$#2$}
+        \makebox[\dim_eval:n { 0.333\linewidth - 2em }][l]
+          {
+            \small \texttt { \color{codeink} \token_to_str:N #2 }
+            #1
+          }
+      }
+    \hskip 0pt \scan_stop:
+  }
+% Code point of a \Umathchardef token (lower 21 bits)
+\cs_new:Npn \guide_code:N #1
+  { \int_to_Hex:n { \int_mod:nn {#1} { 2097152 } } }
+\NewDocumentCommand \Symbols { m }
+  { \par { \raggedright \tl_map_inline:nn {#1} { \guide_symbol:nN { } ##1 } \par } }
+\NewDocumentCommand \CodedSymbols { m }
+  {
+    \par
+    {
+      \raggedright
+      \tl_map_inline:nn {#1}
+        {
+          \guide_symbol:nN
+            { \ {\footnotesize\color{softgrey} \guide_code:N ##1 } } ##1
+        }
+      \par
+    }
+  }
+% Stylistic set: #1 number, #2 characters, #3 description
+\NewDocumentCommand \SSrow { m m m }
+  {
+    \texttt { ss \int_compare:nNnT {#1} < {10} { 0 } #1 }
+    & {\SFM #2}
+    & {\fontspec{Serif4Math-Regular.otf}[StylisticSet=#1] #2}
+    & #3 \\
+  }
+\NewDocumentCommand \CVrow { m m m }
+  {
+    \texttt { cv0 #1 }
+    & {\SFM #2}
+    & {\fontspec{Serif4Math-Regular.otf}[CharacterVariant=#1] #2}
+    & #3 \\
+  }
+\ExplSyntaxOff
+
+\setlength\parindent{0pt}
+\setlength\parskip{0.5\baselineskip plus 2pt}
+\setlength\emergencystretch{2em}
+\setlist{topsep=0pt, itemsep=2pt, parsep=0pt}
+\setcounter{tocdepth}{2}
+
+\newcommand\Up{ABCDEFGHIJKLMNOPQRSTUVWXYZ}
+\newcommand\Lo{abcdefghijklmnopqrstuvwxyz}
+\newcommand\Dig{0123456789}
+
+\begin{document}
+
+{\Huge\bfseries Serif4Math\par}
+\medskip
+{\Large STIX Two Math adapted to the Source Serif 4 family\par}
+\medskip
+Version \GuideVersion\ (\GuideDate)\quad·\quad\url{\Repo}
+\[
+  f(z_0) = \frac{1}{2\pi\mathrm{i}} \oint_{\gamma} \frac{f(z)}{z-z_0}\,\mathrm{d}z
+  \qquad
+  \sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}
+  \qquad
+  \hat{\beta} = (X^{\top}X)^{-1}X^{\top}y
+\]
+
+{\setlength\parskip{0pt}\tableofcontents}
+
+%-----------------------------------------------------------------------
+\section{Introduction}
+
+Serif4Math is an OpenType math font for documents set in Source Serif~4. It is
+an adaptation of STIX Two Math: the serif Latin letters, the digits and the
+common punctuation come from Source Serif~4; everything else (symbols,
+operators, delimiters, Greek, script, fraktur, blackboard bold, sans serif and
+monospace) comes from STIX Two Math.
+
+\begin{itemize}
+\item \textbf{Same letters in text and math.} Math italic, upright, bold and
+  bold italic letters are those of the text:
+  the point~\textit{a} is~$a$, and \textbf{A}~is~$\symbf{A}$.
+\item \textbf{Optical sizes.} Subscripts and superscripts use the SmText and
+  Caption designs of Source Serif~4 instead of reduced letters: $x_{n_k}$.
+\item \textbf{Adjusted spacing.} The side bearings, italic corrections, accent
+  positions and script positions are tuned for these letters:
+  $f(x)$, $V_1$, $W_n^2$, $\hat{f}$.
+\item \textbf{A real bold weight}, with Source Serif~4 Bold and the bold Greek,
+  script and fraktur of STIX, for {\boldmath$x_i\in\mathcal{L}(\alpha)$}.
+\item \textbf{All the \pkg{amssymb}, \pkg{latexsym} and \pkg{mathtools} symbols},
+  including those STIX Two Math has only as unencoded glyphs.
+\end{itemize}
+
+The same text with STIX Two Math, then with Serif4Math:
+\newcommand\Compare{Let $f$ be continuous on $[a,b]$ and $x_k = a + k\frac{b-a}{n}$
+  for $0\le k\le n$; then $\frac{b-a}{n}\sum_{k=1}^{n} f(x_k)$ converges to
+  $\int_a^b f(t)\,dt$ when $n\to\infty$.}
+\begin{quote}
+{\mathversion{stix}\Compare\par}
+\Compare
+\end{quote}
+
+The \pkg{serif4math} package loads the fonts, with \pkg{unicode-math} or
+\pkg{lua-unicode-math}, and defines the commands of the added symbols. This
+document is set with "\usepackage[text]{serif4math}".
+
+%-----------------------------------------------------------------------
+\section{Installation}
+
+The files are available at \url{\Repo}. Copy them to your personal texmf tree
+("~/texmf", or "~/Library/texmf" on macOS):
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Files & Folder & Needed for\\
+\midrule
+\file{Serif4Math-Regular.otf}, \file{Serif4Math-Bold.otf} & "fonts/opentype/" & always\\
+\file{serif4math.sty} & "tex/latex/" & the package\\
+\file{lum-serif4math.sty}, \file{tuserif4math.fd}, & "tex/latex/" & the option \opt{lum}\\
+\file{tuserif4math-sf.fd}, \file{tuserif4math-ssf.fd}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The option \opt{text} also needs Source Serif~4, which is part of TeX Live.
+The package and the fonts are meant to be used in the same version.
+
+%-----------------------------------------------------------------------
+\clearpage
+\section{Using the package}
+
+\subsection{Quick start}
+
+\begin{code}
+\documentclass{article}
+\usepackage{amsmath}            % optional, before serif4math
+\usepackage[text]{serif4math}
+\begin{document}
+Let $x_n \coloneq 1/n$. Then $\mathcal{L} \ne \mathscr{L}$
+and $A \varsubsetneq B$.
+\end{document}
+\end{code}
+
+Let $x_n \coloneq 1/n$. Then $\mathcal{L} \ne \mathscr{L}$ and $A \varsubsetneq B$.
+
+The engine is LuaLaTeX (or XeLaTeX, without the option \opt{lum}); pdfLaTeX
+cannot use OpenType fonts.
+
+\subsection{Options}
+
+\begin{description}[style=nextline, leftmargin=1.5em]
+\item[\opt{text}] Sets Source Serif~4 as the main text font, and as the font of
+  \cmd{mathrm}, \cmd{mathit}, \cmd{mathbf} and the operators, in normal and bold
+  math. The sans serif and monospace fonts are not changed.
+\item[\opt{lum}] Uses \pkg{lua-unicode-math} instead of \pkg{unicode-math}: see
+  section~\ref{sec:lum}.
+\end{description}
+
+To give options to \pkg{unicode-math}, load it before \pkg{serif4math}:
+\begin{code}
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage[text]{serif4math}
+\end{code}
+
+\subsection{Another text font}
+\label{sec:textfont}
+
+Without the option \opt{text}, choose the text font \emph{after}
+\pkg{serif4math}, and give its bold faces to \cmd{setboldmathrm}:
+\begin{code}
+\usepackage{serif4math}
+\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular,
+  ItalicFont=*-italic, BoldFont=*-bold, BoldItalicFont=*-bolditalic]
+\setboldmathrm{texgyrepagella}[Extension=.otf, UprightFont=*-bold,
+  ItalicFont=*-bolditalic, BoldFont=*-bold, BoldItalicFont=*-bolditalic]
+\end{code}
+
+This concerns \cmd{mathrm}, \cmd{mathit}, \cmd{mathbf} and the operators
+(\cmd{sin}, \cmd{operatorname}), which use the text font:
+\begin{itemize}
+\item if \cmd{setmainfont} comes before \pkg{serif4math}, they lose their
+  ligatures, kerning and font features with LuaLaTeX;
+\item without \cmd{setboldmathrm}, they are not set in your text font in
+  \cmd{boldmath}.
+\end{itemize}
+
+\subsection{Other math packages}
+
+\textbf{\pkg{amsmath} and \pkg{mathtools}} are optional. Load them before
+\pkg{serif4math}. (\pkg{unicode-math} loads \pkg{amsmath} itself;
+\pkg{lua-unicode-math} does not.)
+
+\textbf{\pkg{amssymb}, \pkg{amsfonts} and \pkg{latexsym}} are not needed: all
+their symbols are available with Serif4Math glyphs. Loaded before
+\pkg{serif4math}, they are harmless and give a warning. Requested after it, by
+the document or by another package, they are not loaded if they would replace
+symbols or stop with errors; a warning says so. The class \pkg{amsart} loads
+\pkg{amsfonts}; its option \opt{noamsfonts} avoids the warning.
+
+\subsection{With \pkg{lua-unicode-math}}
+\label{sec:lum}
+
+\href{https://github.com/zauguin/lua-unicode-math}{\pkg{lua-unicode-math}} is a
+faster, still experimental, alternative to \pkg{unicode-math}, for LuaLaTeX
+only. The option \opt{lum} needs its version~0.11 or later:
+\begin{code}
+\usepackage{amsmath}
+\usepackage[lum,text]{serif4math}
+\end{code}
+
+The alphabets, the bold math, the optical sizes and the added commands are the
+same. The option is set automatically if \pkg{lua-unicode-math} is already
+loaded. It is ignored, with a warning, if \pkg{unicode-math} is already loaded.
+
+\subsection{Without the package}
+\label{sec:nopackage}
+
+The fonts can be used directly. The commands of section~\ref{sec:symbols} are
+then not defined. With \pkg{unicode-math}:
+\begin{code}
+\usepackage{unicode-math}
+\setmathfont{Serif4Math-Regular.otf}
+\setmathfont{Serif4Math-Bold.otf}[version=bold]
+\setmathfont{Serif4Math-Regular.otf}[range={cal,bfcal}, StylisticSet=1,
+  BoldFont=Serif4Math-Bold.otf]
+\end{code}
+The second line is for \cmd{boldmath}; the third gives \cmd{mathcal} its own
+style, different from \cmd{mathscr}. Keep this order.
+
+With \pkg{lua-unicode-math}, "\usepackage{lum-serif4math}" is enough.
+
+%-----------------------------------------------------------------------
+\section{Letters and alphabets}
+
+\subsection{Letters from Source Serif 4}
+
+\begin{center}
+\renewcommand\arraystretch{1.2}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command & Sample\\
+\midrule
+default, \cmd{symit} & $\Up$\\
+ & $\Lo\ \imath\jmath\ell\hbar$\\
+\cmd{symup} & $\symup{\Up}$\\
+ & $\symup{\Lo}\ \Dig$\\
+\cmd{symbf}, \cmd{symbfup} & $\symbfup{\Up}$\\
+ & $\symbfup{\Lo\ \Dig}$\\
+\cmd{symbfit} & $\symbfit{\Up}$\\
+ & $\symbfit{\Lo}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Optical sizes}
+
+Source Serif~4 has special designs for small sizes, sturdier and wider. The
+font uses SmText for first-level scripts and Caption for second-level scripts.
+The three designs, enlarged to the same size:
+
+\begin{center}
+{\huge
+\begin{tabular}{@{}c@{\qquad\quad}c@{\qquad\quad}c@{}}
+{\SFM 𝑎𝑒𝑔𝑘𝑛 237} & {\SFMsm 𝑎𝑒𝑔𝑘𝑛 237} & {\SFMcap 𝑎𝑒𝑔𝑘𝑛 237}\\[2pt]
+\normalsize text & \normalsize SmText & \normalsize Caption
+\end{tabular}\par}
+\end{center}
+
+In use: $x_{n_k}$, $a_{i_j}^{2}$, $2^{2^{n}}$, $\mathrm{e}^{-x^2/2}$. The STIX
+Greek letters have their own optical sizes; the STIX bold letters have none.
+
+\subsection{Alphabets from STIX Two Math}
+
+\begin{center}
+\renewcommand\arraystretch{1.2}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command & Sample\\
+\midrule
+\cmd{mathcal}, \cmd{symcal} & $\symcal{\Up}$\\
+\cmd{mathscr}, \cmd{symscr} & $\symscr{\Up}$\\
+\cmd{symbfcal} & $\symbfcal{\Up}$\\
+\cmd{symbfscr} & $\symbfscr{\Up}$\\
+\cmd{mathfrak}, \cmd{symfrak} & $\symfrak{\Up}$\\
+ & $\symfrak{\Lo}$\\
+\cmd{symbffrak} & $\symbffrak{\Up}$\\
+\cmd{mathbb}, \cmd{symbb} & $\symbb{\Up}$\\
+ & $\symbb{\Lo\ \Dig}$\\
+\cmd{symsfup} & $\symsfup{\Up}$\\
+\cmd{symsfit} & $\symsfit{\Up}$\\
+\cmd{symbfsfup} & $\symbfsfup{\Up}$\\
+\cmd{symtt} & $\symtt{\Up}$\\
+\midrule
+Greek & $ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ$\\
+ & $αβγδεζηθικλμνξοπρστυφχψω\ ϵϑϰϕϱϖ$\\
+\cmd{symup} & $\symup{αβγδεζηθικλμνξοπρστυφχψω}$\\
+\cmd{symbfup} & $\symbfup{αβγδεζηθικλμνξοπρστυφχψω}$\\
+\cmd{symbfit} & $\symbfit{αβγδεζηθικλμνξοπρστυφχψω}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The script letters exist in two styles, also in lowercase and bold:
+\emph{chancery} for \cmd{mathcal} and \emph{roundhand} for \cmd{mathscr}. In the
+font, the roundhand is the default and the chancery is the stylistic set
+\opt{ss01}. The variation selectors U+FE00 (chancery) and U+FE01 (roundhand)
+after a script letter also select them.
+
+\subsection{Text alphabets and symbol alphabets}
+
+As always with \pkg{unicode-math}, \cmd{mathrm}, \cmd{mathit}, \cmd{mathbf},
+\cmd{mathsf} and \cmd{mathtt} use the \emph{text} fonts, for words; \cmd{symup},
+\cmd{symit}, \cmd{symbf}, \cmd{symsf} and \cmd{symtt} use the \emph{math} font,
+for symbols:
+
+\begin{center}
+\renewcommand\arraystretch{1.2}
+\begin{tabular}{@{}ll@{\qquad\qquad}ll@{}}
+\toprule
+\multicolumn2{@{}l}{Text font} & \multicolumn2{l@{}}{Math font}\\
+\midrule
+\cmd{mathrm} & $\mathrm{Office\ AVAT}$ & \cmd{symup} & $\symup{Office\ AVAT}$\\
+\cmd{mathit} & $\mathit{Office\ AVAT}$ & \cmd{symit} & $\symit{Office\ AVAT}$\\
+\cmd{mathbf} & $\mathbf{Office\ AVAT}$ & \cmd{symbf} & $\symbf{Office\ AVAT}$\\
+\cmd{mathsf} & $\mathsf{Office\ AVAT}$ & \cmd{symsf} & $\symsf{Office\ AVAT}$\\
+\cmd{mathtt} & $\mathtt{Office\ AVAT}$ & \cmd{symtt} & $\symtt{Office\ AVAT}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Bold math}
+
+\cmd{boldmath} uses \file{Serif4Math-Bold.otf}: Source Serif~4 Bold for the
+letters and digits, with their optical sizes, the bold Greek, script and fraktur
+of STIX, and the other STIX symbols emboldened.
+\newcommand\BoldSample{\[
+  \hat{\alpha}_i \coloneq \sqrt[3]{x^2+y^2} \qquad
+  \int_0^1 \frac{\mathrm{d}t}{1+t^2} = \frac{\pi}{4} \qquad
+  \mathcal{L}\ne\mathscr{L} \qquad
+  \lim_{n\to\infty} \sum_{k=1}^{n} a_{k_n} \le \symfrak{M}
+\]}
+\BoldSample
+{\boldmath\BoldSample}
+
+%-----------------------------------------------------------------------
+\section{Symbols}
+\label{sec:symbols}
+
+All the symbol commands of \pkg{unicode-math} are available. The package adds
+the following ones, or redefines them with Serif4Math glyphs. The definitions
+are made at "\begin{document}", so they override those of other packages.
+
+\subsection{Variants and negated relations (\pkg{amssymb})}
+
+STIX Two Math has these glyphs without a Unicode code point. The number is
+their private code point in the fonts.
+\CodedSymbols{\lvertneqq\gvertneqq\varsubsetneq\varsupsetneq\varsubsetneqq
+  \varsupsetneqq\shortmid\nshortmid\shortparallel\nshortparallel\smallsetminus
+  \nleqslant\ngeqslant\nleqq\ngeqq\npreceq\nsucceq\nsubseteqq\nsupseteqq}
+
+\subsection{Colon symbols (\pkg{mathtools})}
+
+Each symbol is a single glyph, with the colon centred on the math axis. The names
+are those of \pkg{mathtools} since 2022.
+\CodedSymbols{\coloneq\Coloneq\eqcolon\Eqcolon\colondash\Colondash\dashcolon
+  \Dashcolon\colonapprox\Colonapprox\colonsim\Colonsim\approxcolon\Approxcolon
+  \simcolon\Simcolon\dblcolon}
+
+\cmd{coloneqq}, \cmd{Coloneqq}, \cmd{eqqcolon} and \cmd{Eqqcolon} are synonyms of
+the forms with one~\texttt{q}. In \cmd{eqdef}~($\eqdef$), “def” is in Source
+Serif~4.
+
+\subsection{Names of \pkg{amssymb}, \pkg{amsfonts} and \pkg{latexsym}}
+
+\pkg{unicode-math} has these symbols under other names or not at all.
+\Symbols{\square\blacksquare\lozenge\blacklozenge\circledS\circledR\centerdot
+  \doublecap\doublecup\circlearrowleft\circlearrowright\restriction
+  \dashrightarrow\dasharrow\dashleftarrow\thicksim\thickapprox\varpropto
+  \doteqdot\llless\gggtr\ntriangleleft\ntriangleright\smallfrown\smallsmile
+  \digamma\Digamma\Box\Diamond\lhd\rhd\unlhd\unrhd\leadsto}
+
+\subsection{Arrows of \pkg{mathtools}}
+
+\cmd{mapstochar}, \cmd{lhook} and \cmd{rhook} give the pieces of the extensible
+arrows, so that \cmd{xmapsto}, \cmd{xhookrightarrow} and \cmd{xhookleftarrow}
+match the other arrows.
+
+The commands \cmd{nuparrow}~($\nuparrow$) and \cmd{ndownarrow}~($\ndownarrow$)
+work in any loading order.
+\[
+  A \xmapsto{\ f\ } B \xhookrightarrow{\ \iota\ } C \xhookleftarrow{\ j\ } D
+  \xrightarrow[n\to\infty]{} E
+\]
+
+%-----------------------------------------------------------------------
+\section{Stylistic sets and character variants}
+\label{sec:features}
+
+The font keeps the stylistic sets (\opt{ss}) and character variants (\opt{cv})
+of STIX Two Math. The samples show some of the glyphs concerned.
+
+{\renewcommand\arraystretch{1.12}
+\begin{longtable}{@{}llll@{}}
+\toprule
+ & Default & Variant & Effect\\
+\midrule
+\endhead
+\SSrow{1}{𝒜𝒮𝒵𝓀𝓑}{chancery script (used for \cmd{mathcal})}
+\SSrow{2}{𝘨𝙜}{single-storey sans serif italic g}
+\SSrow{4}{′ ″ ‴}{large primes, on the baseline}
+\SSrow{5}{← → ⇑ ⇢}{short arrows}
+\SSrow{6}{∈ ∋ ∣ ∥}{small membership, divides and parallel}
+\SSrow{7}{∑ ∏ √}{small sums, products and radicals}
+\SSrow{8}{∫ ∬ ∮}{upright integrals}
+\SSrow{9}{≠ ∉ ≰ ⊄}{negation with a vertical stroke}
+\SSrow{10}{≲ ⋚ ⪝}{relations with slanted lower or upper part}
+\SSrow{11}{⊊ ⊋ ⫋}{strict inclusions with a vertical stroke}
+\SSrow{12}{∝ ⌢ ⌣}{small proportional to, frown and smile}
+\SSrow{13}{∿}{reversed sine wave}
+\SSrow{14}{⨼ ⨽}{tall interior products}
+\SSrow{15}{∩ ∪ ⊓ ⊔}{intersections and unions with serifs}
+\SSrow{16}{⊕ ⊗ ⊜}{circled operators, lighter or touching the circle}
+\midrule
+\CVrow{3}{∅}{narrow empty set, as a slashed zero}
+\CVrow{4}{∖}{small set minus (\cmd{smallsetminus})}
+\bottomrule
+\end{longtable}}
+
+With \pkg{unicode-math}, a variant can be selected for some symbols, after the
+package. For instance, for upright integrals:
+\begin{code}
+\usepackage[text]{serif4math}
+\setmathfont{Serif4Math-Regular.otf}[range={"222B-"2233}, StylisticSet=8,
+  BoldFont=Serif4Math-Bold.otf]
+\end{code}
+
+%-----------------------------------------------------------------------
+\section{Changes to STIX Two Math}
+
+Serif4Math~0.14 is based on STIX Two Math~2.13 and Source Serif~4~4.005.
+
+\textbf{Glyphs from Source Serif~4}, with their SmText and Caption sizes: the
+italic, upright, bold and bold italic Latin letters, with ı, ȷ, $\ell$ and
+$\hbar$; the digits and bold digits; the punctuation
+{\SFM . , ; ! ? \% \# \$ \& @ £ ¥ § ¶ € † ‡}. The italic letters have extra side
+bearings, italic corrections and accent positions, and V, W and~Y have
+cut-ins for their subscripts.
+
+\textbf{MATH constants}, in thousandths of an em (or per cent):
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Constant & STIX & Serif4Math & Factor\\
+\midrule
+AccentBaseHeight & 480 & 456 & 0.95\\
+SubscriptShiftDown & 210 & 241 & 1.15\\
+SubscriptBaselineDropMin & 160 & 184 & 1.15\\
+SuperscriptShiftUp & 360 & 414 & 1.15\\
+SuperscriptBaselineDropMax & 230 & 264 & 1.15\\
+SuperscriptShiftUpCramped & 252 & 290 & 1.15\\
+FractionNumeratorShiftUp & 585 & 497 & 0.85\\
+FractionDenominatorShiftDown & 585 & 439 & 0.75\\
+FractionNumDisplayStyleGapMin & 150 & 300 & 2\\
+FractionDenomDisplayStyleGapMin & 150 & 300 & 2\\
+RadicalDegreeBottomRaisePercent & 55 & 63 & 1.15\\
+RadicalKernBeforeDegree & 65 & 98 & 1.5\\
+RadicalKernAfterDegree & $-335$ & $-502$ & 1.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The subscripts are lower and the superscripts higher; the fractions are tighter
+in text and have more room in display; the index of a radical is higher and
+tucked further over the
+sign.
+
+\textbf{Bold weight.} STIX Two Math has no bold weight. The glyphs that are not
+already bold are emboldened by 24~units, with the same widths, and the rules of
+fractions and radicals are thicker (92 instead of~68).
+
+\textbf{Added code points.} U+E400–E40A (variants), U+E410–E41C (colon symbols),
+U+E420–E422 (arrow pieces), and the variation sequences of the script letters.
+
+The symbol~$\eqdef$ is redrawn. The other glyphs, metrics and constants are those of STIX Two Math.
+
+%-----------------------------------------------------------------------
+\section{Specimen}
+
+\textbf{Analysis.} Let $f\colon I\to\mathbb{R}$ be of class $\mathcal{C}^{n+1}$ on
+an open interval $I\ni a$. For every $x\in I$ there is $\xi$ between $a$ and $x$
+such that
+\[
+  f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x-a)^k
+       + \frac{f^{(n+1)}(\xi)}{(n+1)!}\,(x-a)^{n+1}.
+\]
+The Fourier transform of $f\in L^1(\mathbb{R})$ and the Gaussian integral:
+\[
+  \hat{f}(\xi) = \int_{-\infty}^{+\infty} f(x)\,\mathrm{e}^{-2\pi\mathrm{i}x\xi}\,\mathrm{d}x
+  \qquad
+  \int_{-\infty}^{+\infty} \mathrm{e}^{-x^2/2}\,\mathrm{d}x = \sqrt{2\pi}
+\]
+
+\textbf{Algebra.} Matrices, determinants and nested radicals:
+\[
+  A = \begin{pmatrix} a_{11} & \cdots & a_{1n}\\ \vdots & \ddots & \vdots\\
+      a_{m1} & \cdots & a_{mn} \end{pmatrix}
+  \qquad
+  \begin{vmatrix} a & b\\ c & d \end{vmatrix} = ad-bc
+  \qquad
+  \frac{1+\sqrt{5}}{2} = \sqrt{1+\sqrt{1+\sqrt{1+\sqrt{1+\cdots}}}}
+\]
+
+\textbf{Probability.} If $X\sim\mathcal{N}(\mu,\sigma^2)$, then
+$\mathbb{E}[X]=\mu$, $\operatorname{Var}(X)=\sigma^2$ and
+\[
+  \mathbb{P}(X\le t) = \frac{1}{\sigma\sqrt{2\pi}}
+    \int_{-\infty}^{t} \exp\Bigl(-\frac{(x-\mu)^2}{2\sigma^2}\Bigr)\,\mathrm{d}x .
+\]
+
+\textbf{Physics.} Maxwell’s equations:
+\[
+  \nabla\cdot\symbf{E} = \frac{\rho}{\varepsilon_0}
+  \qquad
+  \nabla\cdot\symbf{B} = 0
+  \qquad
+  \nabla\times\symbf{E} = -\frac{\partial\symbf{B}}{\partial t}
+  \qquad
+  \nabla\times\symbf{B} = \mu_0\Bigl(\symbf{J}
+    + \varepsilon_0\frac{\partial\symbf{E}}{\partial t}\Bigr)
+\]
+
+\textbf{Sets, logic and delimiters.}
+\[
+  \forall\varepsilon>0,\ \exists\delta>0,\
+  \lvert x-a\rvert<\delta \implies \lvert f(x)-f(a)\rvert<\varepsilon
+  \qquad
+  \overline{\bigcup_{i\in I} A_i} = \bigcap_{i\in I} \overline{A_i}
+\]
+\[
+  \lvert x\rvert = \begin{cases} x & \text{if } x\ge 0\\ -x & \text{if } x<0 \end{cases}
+  \qquad
+  \biggl\lVert \sum_{i=1}^{n} \frac{x_i}{\sqrt[3]{1+y_i^2}} \biggr\rVert
+  \le \biggl( \sum_{i=1}^{n} \lvert x_i\rvert^p \biggr)^{1/p}
+  \qquad
+  \underbrace{1+1+\cdots+1}_{n\ \text{terms}} = n
+\]
+
+%-----------------------------------------------------------------------
+\section{Licence}
+
+The fonts are distributed under the SIL Open Font License~1.1 (\file{OFL.txt}),
+and the package files under the LaTeX Project Public License~1.3c.
+
+Serif4Math is a modified version of STIX Two Math (copyright 2001–2021 The STIX
+Fonts Project Authors) and Source Serif~4 (copyright 2014–2023 Adobe). It is not
+endorsed by them. Copyright 2026 The Serif4Math Authors.
+
+The sources of the fonts, the build script and the list of changes are at
+\url{\Repo}; please report problems there.
+
+\end{document}

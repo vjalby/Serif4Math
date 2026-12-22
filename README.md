@@ -20,7 +20,7 @@ Then, in your document:
 
 With the `lum` option (`lua-unicode-math` instead of `unicode-math`), four more files go in the same `tex/latex/` folder: see [With lua-unicode-math](#with-lua-unicode-math). To load the font without the package (and without its added commands), see [Without the package](#without-the-package).
 
-[`tests/serif4math-example.tex`](tests/serif4math-example.tex) is a one-page example. `build/` is only needed to rebuild the font.
+The user guide is [`doc/serif4math.pdf`](doc/serif4math.pdf): package, alphabets, symbols, stylistic sets and specimen. [`tests/serif4math-example.tex`](tests/serif4math-example.tex) is a one-page example. `build/` is only needed to rebuild the font.
 
 The font keeps all of STIX Two Math (symbols, delimiters, operators, Greek, script, fraktur, blackboard bold, sans serif, monospace) and replaces the serif Latin letters with those of Source Serif 4:
 
@@ -36,7 +36,7 @@ The font also contains a few symbols that are missing or unencoded in STIX Two M
 
 ## Installation
 
-Copy `Serif4Math-Regular.otf` and `Serif4Math-Bold.otf` (in `fonts/`) to a `fonts/opentype/` folder of your texmf tree, for instance `~/texmf/fonts/opentype/` (`~/Library/texmf/` on macOS), and `serif4math.sty` (in `latex/`) to a `tex/latex/` folder of the same tree. With LuaLaTeX, run `luaotfload-tool --update` once.
+Copy `Serif4Math-Regular.otf` and `Serif4Math-Bold.otf` (in `fonts/`) to a `fonts/opentype/` folder of your texmf tree, for instance `~/texmf/fonts/opentype/` (`~/Library/texmf/` on macOS), and `serif4math.sty` (in `latex/`) to a `tex/latex/` folder of the same tree.
 
 The `lum` option also needs `lum-serif4math.sty`, `tuserif4math.fd`, `tuserif4math-sf.fd` and `tuserif4math-ssf.fd` (in `latex/`), in the same `tex/latex/` folder.
 
@@ -266,6 +266,7 @@ Serif4Math/
 ├── fonts/                    the fonts: Serif4Math-Regular.otf, Serif4Math-Bold.otf
 ├── latex/                    serif4math.sty, lum-serif4math.sty and
 │                             tuserif4math*.fd (option lum)
+├── doc/                      serif4math.tex, the user guide, and its PDF
 ├── tests/                    serif4math-example.tex, serif4math-test-latin.tex,
 │                             serif4math-test-alphabets.tex and their PDFs
 ├── build/
@@ -302,7 +303,7 @@ For a new version:
 1. change the values (see What to change where);
 2. build with the next number;
 3. check it (see Checking);
-4. update the version in `latex/serif4math.sty` and add an entry to `CHANGELOG.md`.
+4. update the version in `latex/serif4math.sty` and in `doc/serif4math.tex` (`\GuideVersion`, `\GuideDate`), recompile the guide, and add an entry to `CHANGELOG.md`.
 
 The script is deterministic: rebuilding the same version gives the same font content (identical `ttx` dump), apart from the modification date (`head.modified`) and the checksum.
 

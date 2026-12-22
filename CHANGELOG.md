@@ -8,6 +8,8 @@
 
 - Font loading reordered: with `unicode-math`, the math fonts are set right after the package, then the `text` option sets the text font. The output is unchanged.
 
+**Documentation**: new user guide, `doc/serif4math.pdf` (source `doc/serif4math.tex`). README: `luaotfload-tool --update` is not needed after installation.
+
 ## 0.14 (2026-12-06)
 
 **Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)
