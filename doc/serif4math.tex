@@ -232,7 +232,7 @@ To give options to \pkg{unicode-math}, load it before \pkg{serif4math}:
 \usepackage[text]{serif4math}
 \end{code}
 
-\subsection{Another text font}
+\subsection{Other text fonts}
 \label{sec:textfont}
 
 Without the option \opt{text}, choose the text font \emph{after}
@@ -253,6 +253,18 @@ This concerns \cmd{mathrm}, \cmd{mathit}, \cmd{mathbf} and the operators
 \item without \cmd{setboldmathrm}, they are not set in your text font in
   \cmd{boldmath}.
 \end{itemize}
+
+The package does not change the sans serif and monospace fonts. To use those of
+the Source family, which are in TeX Live, add after \pkg{serif4math}:
+\begin{code}
+\setsansfont{SourceSans3}[Extension=.otf, Scale=MatchLowercase,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\setmonofont{SourceCodePro}[Extension=.otf, Scale=MatchLowercase,
+  UprightFont=*-Regular, ItalicFont=*-RegularIt,
+  BoldFont=*-Bold, BoldItalicFont=*-BoldIt]
+\end{code}
+\cmd{mathsf} and \cmd{mathtt} follow, in normal and bold math.
 
 \subsection{Other math packages}
 
