@@ -1,7 +1,7 @@
 {
  "glyphs": {
-  "total": 7186,
-  "new": 426
+  "total": 7208,
+  "new": 448
  },
  "cmap": {
   "U+1D434": "S4it.A",
@@ -649,8 +649,15 @@
   "6": 4,
   "12": 54
  },
+ "delimiters": {
+  "uni2980": "redrawn from uni2016, width 587",
+  "uni27E6": "assembly pieces .bot .ext .top",
+  "uni27E7": "assembly pieces .bot .ext .top",
+  "slash": "12 sizes at the heights of [",
+  "backslash": "12 sizes at the heights of ["
+ },
  "bold_stix": 846,
- "embolden": "6269 STIX glyphs emboldened by 24",
+ "embolden": "6291 STIX glyphs emboldened by 24",
  "variation_sequences": {
   "U+FE00": 104,
   "U+FE01": 104
@@ -809,5 +816,10 @@
   "S4up.f": 97,
   "S4up.f.ssty": 96,
   "S4up.f.ssty2": 93
- }
+ },
+ "arrow_heads": [
+  "uni2192",
+  "uni2194",
+  "uni21A6"
+ ]
 }

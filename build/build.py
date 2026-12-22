@@ -11,11 +11,11 @@ Optical sizes become ssty variants (1 = SmText, 2 = Caption).
 Spacing adjustments (side bearings, MATH constants) are built in, so no Lua
 code is needed at run time. See ../README.md.
 
-Usage: python3 build.py [version] [bold]   (default version: 01)
+Usage: python3 build.py [version] [bold]   (default version: 1.0)
   bold: builds Serif4Math-Bold.otf (Source Serif 4 Bold/BoldIt, STIX glyphs
         emboldened by EMBOLDEN units, like AutoFakeBold=2.4).
 """
-import json, os, shutil, sys
+import copy, json, os, shutil, sys
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.cffLib import CharStrings
@@ -28,7 +28,7 @@ from geom import segments, ink_right_band
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 OTF = os.path.join(HERE, 'sources')   # source fonts
-VERSION = sys.argv[1] if len(sys.argv) > 1 else '01'
+VERSION = sys.argv[1] if len(sys.argv) > 1 else '1.0'
 BOLD = len(sys.argv) > 2 and sys.argv[2].lower() == 'bold'
 STYLE = 'Bold' if BOLD else 'Regular'
 
@@ -84,6 +84,17 @@ ARROW_PIECES = [  # (command, STIX glyph, Serif4Math code point)
 # \mapstochar: copy of the STIX piece (bar + stub) with a small advance, so
 # that the minus of \xmapsto covers the stub and \xmapsto{} is as wide as ↦
 MAPSTO_PIECE = ('uni21A6.endl', 'uni21A6.endl.s4', 0xE420)  # source, copy, code
+
+# v1.0: script sizes of Rho and Theta symbol, right arrow head
+RHO_IT, THETASYM_IT = 'u1D6F2', 'u1D6F3'
+ARROW_HEAD = 'uni2192.var'               # head of the extensible right arrows
+
+# v1.0: delimiters
+VERT, VVERT = 'uni2016', 'uni2980'       # ‖ and ⦀
+BRACKS = [('uni27E6', False), ('uni27E7', True)]   # ⟦ ⟧ (glyph, mirrored)
+BRACK_HEIGHT, BRACK_EXT = 1274, 1000     # piece heights, as the STIX [ pieces
+SLASHES = [('slash', False), ('backslash', True)]  # / \ (glyph, mirrored)
+SLASH_SIZES = 12                         # .s1-.s12, same heights as [
 
 # MathKern (bottom-right cut-ins): letters and settings
 KERN_LETTERS = ['V', 'W', 'Y']
@@ -186,6 +197,56 @@ class _Contours:
 
 def _rect(pen, x0, y0, x1, y1):
     pen.moveTo((x0, y0)); pen.lineTo((x1, y0)); pen.lineTo((x1, y1)); pen.lineTo((x0, y1)); pen.closePath()
+
+
+def brack_pieces(stix_gs, g, mirrored):
+    """Assembly pieces of ⟦ or ⟧, cut from the largest STIX size (.s12).
+    Returns ({'bot', 'ext', 'top'} -> list of contours, advance width)."""
+    from fontTools.pens.recordingPen import RecordingPen
+    p = RecordingPen(); stix_gs[f'{g}.s12'].draw(p)
+    pts = [a[0] for op, a in p.value if op in ('moveTo', 'lineTo')]
+    width = stix_gs[f'{g}.s12'].width
+    # x: stems a-b and c-d, foot a-e (measured on the left bracket)
+    xs = sorted({width - x if mirrored else x for x, y in pts})
+    ys = sorted({y for x, y in pts})
+    assert len(xs) == 5 and len(ys) == 4, g
+    a, b, c, d, e = xs
+    h, foot = BRACK_HEIGHT, BRACK_HEIGHT - (ys[3] - ys[2])
+    top = [(a, 0), (b, 0), (b, foot), (c, foot), (c, 0), (d, 0), (d, foot), (e, foot), (e, h), (a, h)]
+    pieces = {
+        'bot': [[(x, h - y) for x, y in reversed(top)]],
+        'ext': [[(x0, 0), (x1, 0), (x1, BRACK_EXT), (x0, BRACK_EXT)] for x0, x1 in ((a, b), (c, d))],
+        'top': [top],
+    }
+    if mirrored:
+        pieces = {k: [[(width - x, y) for x, y in reversed(ct)] for ct in cts] for k, cts in pieces.items()}
+    return pieces, width
+
+
+def slash_models(stix_gs):
+    """(height, (left bearing, stroke, ink width, right bearing)) of the STIX
+    slash.s1 and slash.s4. Call before their advance widths are replaced."""
+    from fontTools.pens.recordingPen import RecordingPen
+    models = []
+    for g in ('slash.s1', 'slash.s4'):
+        p = RecordingPen(); stix_gs[g].draw(p)
+        pts = {a[0] for op, a in p.value if op in ('moveTo', 'lineTo')}
+        assert len(pts) == 4, g
+        xs, ys = [x for x, y in pts], [y for x, y in pts]
+        foot = max(x for x, y in pts if y == min(ys))
+        models.append((max(ys) - min(ys), (min(xs), foot - min(xs), max(xs) - min(xs),
+                                           stix_gs[g].width - max(xs))))
+    return models
+
+
+def slash_shape(models, y0, y1):
+    """Large / between y0 and y1, interpolated on the height between the models.
+    Returns (contour, advance width)."""
+    (h1, m1), (h4, m4) = models
+    t = (y1 - y0 - h1) / (h4 - h1)
+    lsb, stroke, ink, rsb = (round(a + t * (b - a)) for a, b in zip(m1, m4))
+    x0, x1 = lsb, lsb + ink
+    return [(x0, y0), (x0 + stroke, y0), (x1, y1), (x1 - stroke, y1)], x1 + rsb
 
 
 def build_colon_glyph(stix_gs, comp):
@@ -409,6 +470,13 @@ def main():
     for li in ssty_idx:
         for st in gsub.LookupList.Lookup[li].SubTable:
             st.alternates.update(ssty_new)
+    # v1.0: ssty glyphs of italic Rho and Theta symbol exchanged
+    for li in ssty_idx:
+        for st in gsub.LookupList.Lookup[li].SubTable:
+            alt = st.alternates
+            if RHO_IT in alt:
+                assert alt[RHO_IT][0] == f'{THETASYM_IT}.ssty' and alt[THETASYM_IT][0] == f'{RHO_IT}.ssty'
+                alt[RHO_IT], alt[THETASYM_IT] = alt[THETASYM_IT], alt[RHO_IT]
     # --- v08: ss19 = roundhand script (STIX default), undoes the frozen ss01
     # (STIX ss01 = chancery, frozen in the cmap); unused since v09
     if FREEZE_SS01:
@@ -489,6 +557,56 @@ def main():
     cmap_updates[0x225D] = name
     report['cmap']['U+225D'] = f'{name} (def in SourceSerif4Caption, scale {scale}; STIX: {lx0}-{lx1})'
 
+    # --- v1.0: ⦀ redrawn as ‖ plus a third bar (same weight, pitch and height)
+    bars = [b for _, b in _Contours(stix_gs, VERT).items]
+    assert len(bars) == 2
+    x0, x1 = sorted(b[0] for b in bars)
+    width = hmtx[VERT][0] + x1 - x0
+    pen = T2CharStringPen(width - private.nominalWidthX, None)
+    for k in range(3):
+        dx = k * (x1 - x0)
+        _rect(pen, x0 + dx, bars[0][1], x0 + dx + bars[0][2] - bars[0][0], bars[0][3])
+    newcs[VVERT] = pen.getCharString(private=private, globalSubrs=cff.GlobalSubrs)
+    hmtx[VVERT] = (width, x0)
+    report['delimiters'] = {VVERT: f'redrawn from {VERT}, width {width}'}
+
+    # --- v1.0: assembly pieces of ⟦ ⟧ (unencoded)
+    for g, mirrored in BRACKS:
+        pieces, width = brack_pieces(stix_gs, g, mirrored)
+        for part, contours in pieces.items():
+            name = f'{g}.{part}'
+            pen = T2CharStringPen(width - private.nominalWidthX, None); bp = BoundsPen(None)
+            for ct in contours:
+                for q in (pen, bp):
+                    q.moveTo(ct[0])
+                    for pt in ct[1:]: q.lineTo(pt)
+                    q.closePath()
+            newcs[name] = pen.getCharString(private=private, globalSubrs=cff.GlobalSubrs)
+            hmtx[name] = (width, int(round(bp.bounds[0])))
+            order.append(name)
+            new_glyph_info[name] = {'width': width, 'lb': 0, 'rb': 0, 'xmax': bp.bounds[2]}
+        report['delimiters'][g] = 'assembly pieces .bot .ext .top'
+
+    # --- v1.0: large / and \ at the heights of [ (.s1-.s4 redrawn, .s5-.s12 added)
+    models = slash_models(stix_gs)
+    for g, mirrored in SLASHES:
+        for k in range(1, SLASH_SIZES + 1):
+            bp = BoundsPen(None); stix_gs[f'bracketleft.s{k}'].draw(bp)
+            ct, width = slash_shape(models, bp.bounds[1], bp.bounds[3])
+            if mirrored:
+                ct = [(width - x, y) for x, y in reversed(ct)]
+            name = f'{g}.s{k}'
+            pen = T2CharStringPen(width - private.nominalWidthX, None)
+            pen.moveTo(ct[0])
+            for pt in ct[1:]: pen.lineTo(pt)
+            pen.closePath()
+            newcs[name] = pen.getCharString(private=private, globalSubrs=cff.GlobalSubrs)
+            hmtx[name] = (width, min(x for x, y in ct))
+            if name not in order:
+                order.append(name)
+                new_glyph_info[name] = {'width': width, 'lb': 0, 'rb': 0, 'xmax': max(x for x, y in ct)}
+        report['delimiters'][g] = f'{SLASH_SIZES} sizes at the heights of ['
+
     # --- Bold: embolden the STIX glyphs (and the composed colons)
     if BOLD:
         final = dict(stix_cmap); final.update(cmap_updates)
@@ -540,10 +658,10 @@ def main():
     td.FamilyName = FAMILY
     td.Notice = ('Serif4 Math: derived from STIX Two Math and Source Serif 4. '
                  'Licensed under the SIL Open Font License 1.1.')
-    td.Copyright = ('Copyright 2026 The Serif4Math Authors; '
+    td.Copyright = ('Copyright 2026 Vincent Jalby; '
                     'Copyright 2001-2021 The STIX Fonts Project Authors, with Reserved Font Name TM Math; '
                     'Copyright 2014-2023 Adobe, with Reserved Font Name Source.')
-    td.version = f'0.{VERSION}'
+    td.version = VERSION
     stix.setGlyphOrder(order)
 
     # --- cmap
@@ -685,16 +803,55 @@ def main():
     ki.MathKernInfoRecords = [kd[g] for g in gl]
     ki.MathKernCount = len(gl)
 
+    # v1.0: delimiter assemblies
+    mv = math.MathVariants
+    vert = dict(zip(mv.VertGlyphCoverage.glyphs, mv.VertGlyphConstruction))
+    # ‖: same connector lengths for both parts, so that the sizes follow |
+    overlap = vert[VERT].GlyphAssembly.PartRecords[0].EndConnectorLength
+    for r in vert[VERT].GlyphAssembly.PartRecords:
+        r.StartConnectorLength = r.EndConnectorLength = overlap
+    # ⦀: same construction as ‖
+    vert[VVERT] = copy.deepcopy(vert[VERT])
+    for r in vert[VVERT].MathGlyphVariantRecord: r.VariantGlyph = VVERT
+    for r in vert[VVERT].GlyphAssembly.PartRecords: r.glyph = VVERT
+    # ⟦ ⟧: same assembly as [
+    for g, _ in BRACKS:
+        vert[g].GlyphAssembly = copy.deepcopy(vert['bracketleft'].GlyphAssembly)
+        for r, part in zip(vert[g].GlyphAssembly.PartRecords, ('bot', 'ext', 'top'), strict=True):
+            r.glyph = f'{g}.{part}'
+    # / \: same sizes as [ (the base size is kept)
+    for g, _ in SLASHES:
+        recs = copy.deepcopy(vert['bracketleft'].MathGlyphVariantRecord[1:SLASH_SIZES + 1])
+        for k, r in enumerate(recs, 1):
+            assert r.VariantGlyph == f'bracketleft.s{k}'
+            r.VariantGlyph = f'{g}.s{k}'
+        vert[g].MathGlyphVariantRecord[1:] = recs
+        vert[g].VariantCount = SLASH_SIZES + 1
+    gl = sorted(vert, key=gid.get)
+    mv.VertGlyphCoverage.glyphs = gl
+    mv.VertGlyphConstruction = [vert[g] for g in gl]
+    mv.VertGlyphCount = len(gl)
+
+    # v1.0: right arrow head: connector on the side of the shaft
+    fixed = []
+    for g, k in zip(mv.HorizGlyphCoverage.glyphs, mv.HorizGlyphConstruction):
+        for r in (k.GlyphAssembly.PartRecords if k.GlyphAssembly else []):
+            if r.glyph == ARROW_HEAD and r.StartConnectorLength == 0:
+                r.StartConnectorLength, r.EndConnectorLength = r.EndConnectorLength, 0
+                fixed.append(g)
+    assert fixed
+    report['arrow_heads'] = fixed
+
     # --- names
     name = stix['name']
     name.names = [n for n in name.names if n.nameID not in (16, 17, 21, 22)]
-    vers = f'Version 0.{VERSION}'
+    vers = f'Version {VERSION}'
     recs = {
-        0: ('Copyright 2026 The Serif4Math Authors. '
+        0: ('Copyright 2026 Vincent Jalby. '
             'Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts), '
             'with Reserved Font Name ‘TM Math’. '
             'Copyright 2014-2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.'),
-        1: FAMILY, 2: STYLE, 3: f'0.{VERSION};NONE;{PSNAME}', 4: FULLNAME,
+        1: FAMILY, 2: STYLE, 3: f'{VERSION};NONE;{PSNAME}', 4: FULLNAME,
         5: vers, 6: PSNAME,
         7: ('STIX Fonts and STIX Two are trademarks of The Institute of Electrical and Electronics '
             'Engineers, Inc. Source is a trademark of Adobe in the United States and/or other countries.'),
@@ -711,7 +868,7 @@ def main():
         name.setName(txt, nid, 3, 1, 0x409)
         if name.getName(nid, 1, 0, 0) is not None:
             name.setName(txt, nid, 1, 0, 0)
-    stix['head'].fontRevision = float(f'0.{VERSION}')
+    stix['head'].fontRevision = float(VERSION)
     os2 = stix['OS/2']; os2.achVendID = 'NONE'
     if BOLD:
         os2.usWeightClass = 700
