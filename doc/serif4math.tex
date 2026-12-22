@@ -13,13 +13,13 @@
 \usepackage{microtype}
 \usepackage[colorlinks,urlcolor=linkblue,linkcolor=linkblue]{hyperref}
 
-\newcommand*\GuideVersion{0.14a}
-\newcommand*\GuideDate{2026-12-09}
+\newcommand*\GuideVersion{1.0}
+\newcommand*\GuideDate{2026-12-22}
 \newcommand*\Repo{https://github.com/vjalby/Serif4Math}
 
 \hypersetup{
   pdftitle={The Serif4Math fonts and package},
-  pdfauthor={The Serif4Math Authors},
+  pdfauthor={Vincent Jalby},
   pdfsubject={OpenType math font: STIX Two Math adapted to Source Serif 4},
   pdfkeywords={Serif4Math, Source Serif 4, STIX Two Math, OpenType, MATH, unicode-math},
 }
@@ -519,7 +519,7 @@ package. For instance, for upright integrals:
 %-----------------------------------------------------------------------
 \section{Changes to STIX Two Math}
 
-Serif4Math~0.14 is based on STIX Two Math~2.13 and Source Serif~4~4.005.
+Serif4Math~1.0 is based on STIX Two Math~2.13 and Source Serif~4~4.005.
 
 \textbf{Glyphs from Source Serif~4}, with their SmText and Caption sizes: the
 italic, upright, bold and bold italic Latin letters, with ı, ȷ, $\ell$ and
@@ -561,6 +561,20 @@ sign.
 \textbf{Bold weight.} STIX Two Math has no bold weight. The glyphs that are not
 already bold are emboldened by 24~units, with the same widths, and the rules of
 fractions and radicals are thicker (92 instead of~68).
+
+\textbf{Delimiters.} The sizes of \cmd{Vert} follow those of~"|". \cmd{Vvert} is
+redrawn to match it, and is extensible. \cmd{lBrack} and \cmd{rBrack} are
+extensible beyond their largest size. The slash and \cmd{backslash} have twelve
+large sizes, with the heights of the brackets. From the base size to \cmd{Bigg}:
+\newcommand\Sizes[1]{#1\,\big#1\,\Big#1\,\bigg#1\,\Bigg#1}
+\[
+  \Sizes{[}\qquad \Sizes{|}\qquad \Sizes{\Vert}\qquad \Sizes{\Vvert}\qquad
+  \Sizes{\lBrack}\qquad \Sizes{/}\qquad \Sizes{\backslash}
+\]
+
+\textbf{Other changes.} The heads of the extensible arrows $→$, $↔$ and~$↦$ overlap
+their shafts. The script sizes of the italic capital Rho and Theta symbol are
+exchanged: $x_{\symit{\Rho}}$, $x_{\symit{\varTheta}}$.
 
 \textbf{Added code points.} U+E400–E40A (variants), U+E410–E41C (colon symbols),
 U+E420–E422 (arrow pieces), and the variation sequences of the script letters.
@@ -637,7 +651,7 @@ and the package files under the LaTeX Project Public License~1.3c.
 
 Serif4Math is a modified version of STIX Two Math (copyright 2001–2021 The STIX
 Fonts Project Authors) and Source Serif~4 (copyright 2014–2023 Adobe). It is not
-endorsed by them. Copyright 2026 The Serif4Math Authors.
+endorsed by them. Copyright 2026 Vincent Jalby.
 
 The sources of the fonts, the build script and the list of changes are at
 \url{\Repo}; please report problems there.

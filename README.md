@@ -230,6 +230,18 @@ In short: lower subscripts and higher superscripts, text-style fractions closer 
 - U+E420–E422: pieces of the STIX extensible arrows, for `\mapstochar`, `\lhook` and `\rhook` (the bar of ↦ is a copy with a smaller advance width, the hooks are the STIX pieces themselves);
 - ≝ (U+225D) redrawn with the STIX bars and "def" in Source Serif 4 Caption.
 
+**Delimiters**
+
+- `\Vert` (‖): its sizes follow those of `|`, from `\big` to `\Bigg` and with `\left`…`\right`;
+- `\Vvert` (⦀): redrawn as ‖ with a third bar (same weight, spacing and height), and extensible;
+- `\lBrack` `\rBrack` (⟦ ⟧): extensible beyond their largest size;
+- `/` and `\backslash`: twelve large sizes instead of four, with the same heights as the brackets. The base size is unchanged.
+
+**Other changes**
+
+- Extensible arrows →, ↔ and ↦: the head overlaps the shaft.
+- Script sizes (`ssty`) of the italic capital Rho (U+1D6F2) and Theta symbol (U+1D6F3) exchanged.
+
 **Added variation sequences**: script letters + U+FE00 (chancery) or U+FE01 (roundhand). The chancery glyphs reached this way have the optical sizes (`ssty`) and dotless forms (`dtls`) of their base letters.
 
 **Not changed**: the glyph order, the script styles (roundhand by default, chancery in `ss01`), and all other glyphs, metrics and constants.
@@ -240,10 +252,10 @@ The font is built from STIX Two Math 2.13 and Source Serif 4 (4.005) with a Pyth
 
 | File | Command |
 |---|---|
-| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 14` |
-| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 14 bold` |
+| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 1.0` |
+| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 1.0 bold` |
 
-The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 0.NN") and the CFF. The second argument, `bold`, selects the bold weight.
+The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 1.0") and the CFF. The second argument, `bold`, selects the bold weight.
 
 ### Requirements
 
@@ -292,8 +304,8 @@ The source fonts are not part of the repository. Put them in `build/sources/`:
 ### Building
 
 ```sh
-python3 build/build.py 14          # Regular
-python3 build/build.py 14 bold     # Bold
+python3 build/build.py 1.0          # Regular
+python3 build/build.py 1.0 bold     # Bold
 ```
 
 Each build takes about fifteen seconds. It writes the font to `fonts/` and a report to `build/out/build-report-<Style>.json`. The report lists the replaced code points, the modified MATH constants, the italic corrections and the MathKern values.
@@ -301,9 +313,9 @@ Each build takes about fifteen seconds. It writes the font to `fonts/` and a rep
 For a new version:
 
 1. change the values (see What to change where);
-2. build with the next number;
+2. build with the next version number;
 3. check it (see Checking);
-4. update the version in `latex/serif4math.sty` and in `doc/serif4math.tex` (`\GuideVersion`, `\GuideDate`), recompile the guide, and add an entry to `CHANGELOG.md`.
+4. update the version in the files of `latex/` and in `doc/serif4math.tex` (`\GuideVersion`, `\GuideDate`), recompile the guide, and add an entry to `CHANGELOG.md`.
 
 The script is deterministic: rebuilding the same version gives the same font content (identical `ttx` dump), apart from the modification date (`head.modified`) and the checksum.
 
@@ -389,6 +401,14 @@ All adjustable values are at the top of the script.
 - The commands for all of them are defined in `latex/serif4math.sty`.
 - ≝ (U+225D, glyph `uni225D.s4`): STIX bars and "def" in SourceSerif4Caption (Regular or Bold). Settings: `DEF_SCALE` (0.45, size of "def") and `TRACK` (−20, letter spacing, in `main()`).
 
+#### Delimiters and arrows
+
+- `VERT`, `VVERT`: ⦀ is drawn from the bars of ‖; both have the same assembly, made of the glyph itself.
+- `BRACKS`, `BRACK_HEIGHT`, `BRACK_EXT`: assembly pieces of ⟦ and ⟧ (`.bot`, `.ext`, `.top`, unencoded), cut from their largest STIX size (`brack_pieces`), with the assembly data of `[`.
+- `SLASHES`, `SLASH_SIZES`: large sizes of `/` and `\` (`.s1`–`.s12`), at the heights of `[`. Slant, weight and side bearings are interpolated between the STIX `slash.s1` and `slash.s4` (`slash_shape`).
+- `ARROW_HEAD`: head of the extensible right arrows; its connector is on the side of the shaft.
+- `RHO_IT`, `THETASYM_IT`: glyphs whose `ssty` variants are exchanged.
+
 #### Script: \mathscr and \mathcal
 
 Unicode has only one script alphabet (U+1D49C…), shared by `\symscr` and `\symcal`. STIX has two styles for it:
@@ -412,11 +432,11 @@ This is the Unicode convention (variation sequences FE00 chancery / FE01 roundha
 1. Loads STIX Two Math and the six Source Serif 4 fonts of the chosen weight (plus Bold and BoldIt for the Regular's bold alphabets).
 2. Adds the Source glyphs (italic, upright, bold, bold italic, digits, punctuation; three sizes each) with their side bearings. They are named `S4it.*`, `S4up.*`, `S4bf.*`, `S4bfit.*`, and the optical sizes are `.ssty` / `.ssty2`.
 3. Keeps the STIX ss01 as it is (the chancery script stays optional), and gives the ss01 glyphs the `ssty` and `dtls` substitutions of their base glyph. If `FREEZE_SS01` is True, it freezes ss01 in the cmap instead and adds `ss19`.
-4. Adds the `ssty` variants of the Source glyphs.
+4. Adds the `ssty` variants of the Source glyphs, and exchanges those of the italic Rho and Theta symbol.
 5. Bold: points Greek, script and fraktur to the real STIX bold glyphs.
-6. Encodes the unencoded amssymb glyphs and the hook pieces of the arrows, then builds the colons and ≝.
+6. Encodes the unencoded amssymb glyphs and the hook pieces of the arrows, then builds the colons, ≝, ⦀, the pieces of ⟦ ⟧ and the large sizes of `/` and `\`.
 7. Bold: emboldens the other STIX glyphs (skia-pathops: union of the glyph and its stroked outline). Then, in both weights, copies the bar piece of ↦ for `\mapstochar`.
-8. Updates the CFF, the cmap (with the FE00/FE01 sequences of the script letters) and GDEF, then the MATH table (constants, accent attachment, italic corrections, MathKern), the `name` table, OS/2 and `head`.
+8. Updates the CFF, the cmap (with the FE00/FE01 sequences of the script letters) and GDEF, then the MATH table (constants, accent attachment, italic corrections, MathKern, delimiter sizes and assemblies, arrow heads), the `name` table, OS/2 and `head`.
 9. Saves, then subroutinizes with cffsubr.
 
 The STIX glyph order is kept, and the new glyphs are appended at the end.
@@ -425,4 +445,4 @@ The STIX glyph order is kept, and the new glyphs are appended at the end.
 
 The fonts are licensed under the SIL Open Font License 1.1: see [OFL.txt](OFL.txt). Serif4Math is a Modified Version of STIX Two Math (Reserved Font Name "TM Math") and Source Serif 4 (Reserved Font Name "Source"), so it uses neither name. The package `serif4math.sty` is distributed under the LaTeX Project Public License 1.3c.
 
-Copyright 2026 The Serif4Math Authors. STIX Two Math: Copyright 2001–2021 The STIX Fonts Project Authors. Source Serif 4: Copyright 2014–2023 Adobe.
+Copyright 2026 Vincent Jalby. STIX Two Math: Copyright 2001–2021 The STIX Fonts Project Authors. Source Serif 4: Copyright 2014–2023 Adobe.

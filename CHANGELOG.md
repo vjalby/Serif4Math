@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0 (2026-12-22)
+
+**Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)
+
+New changes to STIX Two Math, in both weights:
+
+- `\Vert` (‖): the sizes follow those of `|`. `\big\Vert`, `\Big\Vert` and medium-sized `\left\Vert`…`\right\Vert` are shorter than before.
+- `\Vvert` (⦀): redrawn to match ‖ (weight, spacing and height), slightly lighter and narrower. It is now extensible, with the same sizes as `|` and ‖.
+- `\lBrack` and `\rBrack` (⟦ ⟧): extensible beyond their largest size, like the square brackets.
+- `/` and `\backslash`: twelve large sizes with the same heights as the brackets, instead of four. `\big/`, `\Big/` and `\bigg/` are a little smaller, `\Bigg/` a little larger. The base size is unchanged.
+- Italic capital Rho and Theta symbol (`\symit{\Rho}`, `\symit{\varTheta}`): their script-size glyphs are exchanged, in the Regular (the Bold uses the bold Greek).
+- Extensible arrows →, ↔ and ↦: the head overlaps the shaft.
+
+Formulas that use these symbols may be set slightly differently. No other change: 22 glyphs are added at the end of the font, without code points; the glyph order and the code points are kept.
+
+**Package** (`serif4math.sty`, `lum-serif4math.sty`, `tuserif4math*.fd`): unchanged apart from the version number.
+
+**Documentation**: README and user guide updated. The copyright holder of Serif4Math is now named as Vincent Jalby.
+
 ## 0.14a (2026-12-09)
 
 **Fonts**: unchanged (still 0.14).

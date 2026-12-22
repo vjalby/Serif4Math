@@ -3,6 +3,9 @@
 # source fonts (downloaded separately, see README.md)
 build/sources/
 
+# release archives and texts
+dist/
+
 # development notes and log, working rules
 HANDOFF.md
 CLAUDE.md

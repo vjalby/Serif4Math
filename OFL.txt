@@ -1,4 +1,4 @@
-Copyright 2026 The Serif4Math Authors.
+Copyright 2026 Vincent Jalby.
 Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts), with Reserved Font Name "TM Math".
 Copyright 2014-2023 Adobe (http://www.adobe.com/), with Reserved Font Name "Source".
 
