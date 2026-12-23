@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0 (2026-12-22)
+## 0.9 (2026-12-23)
 
 **Fonts** (`Serif4Math-Regular.otf`, `Serif4Math-Bold.otf`)
 
@@ -15,7 +15,7 @@ New changes to STIX Two Math, in both weights:
 
 Formulas that use these symbols may be set slightly differently. No other change: 22 glyphs are added at the end of the font, without code points; the glyph order and the code points are kept.
 
-**Package** (`serif4math.sty`, `lum-serif4math.sty`, `tuserif4math*.fd`): unchanged apart from the version number.
+**Package** (`serif4math.sty`, `lum-serif4math.sty`, `tuserif4math*.fd`): the code is unchanged; copyright and maintenance notices added.
 
 **Documentation**: README and user guide updated. The copyright holder of Serif4Math is now named as Vincent Jalby.
 

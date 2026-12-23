@@ -11,7 +11,7 @@ Optical sizes become ssty variants (1 = SmText, 2 = Caption).
 Spacing adjustments (side bearings, MATH constants) are built in, so no Lua
 code is needed at run time. See ../README.md.
 
-Usage: python3 build.py [version] [bold]   (default version: 1.0)
+Usage: python3 build.py [version] [bold]   (default version: 0.9)
   bold: builds Serif4Math-Bold.otf (Source Serif 4 Bold/BoldIt, STIX glyphs
         emboldened by EMBOLDEN units, like AutoFakeBold=2.4).
 """
@@ -28,7 +28,7 @@ from geom import segments, ink_right_band
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 OTF = os.path.join(HERE, 'sources')   # source fonts
-VERSION = sys.argv[1] if len(sys.argv) > 1 else '1.0'
+VERSION = sys.argv[1] if len(sys.argv) > 1 else '0.9'
 BOLD = len(sys.argv) > 2 and sys.argv[2].lower() == 'bold'
 STYLE = 'Bold' if BOLD else 'Regular'
 
@@ -85,11 +85,11 @@ ARROW_PIECES = [  # (command, STIX glyph, Serif4Math code point)
 # that the minus of \xmapsto covers the stub and \xmapsto{} is as wide as ↦
 MAPSTO_PIECE = ('uni21A6.endl', 'uni21A6.endl.s4', 0xE420)  # source, copy, code
 
-# v1.0: script sizes of Rho and Theta symbol, right arrow head
+# v0.9: script sizes of Rho and Theta symbol, right arrow head
 RHO_IT, THETASYM_IT = 'u1D6F2', 'u1D6F3'
 ARROW_HEAD = 'uni2192.var'               # head of the extensible right arrows
 
-# v1.0: delimiters
+# v0.9: delimiters
 VERT, VVERT = 'uni2016', 'uni2980'       # ‖ and ⦀
 BRACKS = [('uni27E6', False), ('uni27E7', True)]   # ⟦ ⟧ (glyph, mirrored)
 BRACK_HEIGHT, BRACK_EXT = 1274, 1000     # piece heights, as the STIX [ pieces
@@ -470,7 +470,7 @@ def main():
     for li in ssty_idx:
         for st in gsub.LookupList.Lookup[li].SubTable:
             st.alternates.update(ssty_new)
-    # v1.0: ssty glyphs of italic Rho and Theta symbol exchanged
+    # v0.9: ssty glyphs of italic Rho and Theta symbol exchanged
     for li in ssty_idx:
         for st in gsub.LookupList.Lookup[li].SubTable:
             alt = st.alternates
@@ -557,7 +557,7 @@ def main():
     cmap_updates[0x225D] = name
     report['cmap']['U+225D'] = f'{name} (def in SourceSerif4Caption, scale {scale}; STIX: {lx0}-{lx1})'
 
-    # --- v1.0: ⦀ redrawn as ‖ plus a third bar (same weight, pitch and height)
+    # --- v0.9: ⦀ redrawn as ‖ plus a third bar (same weight, pitch and height)
     bars = [b for _, b in _Contours(stix_gs, VERT).items]
     assert len(bars) == 2
     x0, x1 = sorted(b[0] for b in bars)
@@ -570,7 +570,7 @@ def main():
     hmtx[VVERT] = (width, x0)
     report['delimiters'] = {VVERT: f'redrawn from {VERT}, width {width}'}
 
-    # --- v1.0: assembly pieces of ⟦ ⟧ (unencoded)
+    # --- v0.9: assembly pieces of ⟦ ⟧ (unencoded)
     for g, mirrored in BRACKS:
         pieces, width = brack_pieces(stix_gs, g, mirrored)
         for part, contours in pieces.items():
@@ -587,7 +587,7 @@ def main():
             new_glyph_info[name] = {'width': width, 'lb': 0, 'rb': 0, 'xmax': bp.bounds[2]}
         report['delimiters'][g] = 'assembly pieces .bot .ext .top'
 
-    # --- v1.0: large / and \ at the heights of [ (.s1-.s4 redrawn, .s5-.s12 added)
+    # --- v0.9: large / and \ at the heights of [ (.s1-.s4 redrawn, .s5-.s12 added)
     models = slash_models(stix_gs)
     for g, mirrored in SLASHES:
         for k in range(1, SLASH_SIZES + 1):
@@ -803,7 +803,7 @@ def main():
     ki.MathKernInfoRecords = [kd[g] for g in gl]
     ki.MathKernCount = len(gl)
 
-    # v1.0: delimiter assemblies
+    # v0.9: delimiter assemblies
     mv = math.MathVariants
     vert = dict(zip(mv.VertGlyphCoverage.glyphs, mv.VertGlyphConstruction))
     # ‖: same connector lengths for both parts, so that the sizes follow |
@@ -832,7 +832,7 @@ def main():
     mv.VertGlyphConstruction = [vert[g] for g in gl]
     mv.VertGlyphCount = len(gl)
 
-    # v1.0: right arrow head: connector on the side of the shaft
+    # v0.9: right arrow head: connector on the side of the shaft
     fixed = []
     for g, k in zip(mv.HorizGlyphCoverage.glyphs, mv.HorizGlyphConstruction):
         for r in (k.GlyphAssembly.PartRecords if k.GlyphAssembly else []):

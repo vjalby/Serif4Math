@@ -1,7 +1,13 @@
 %% tuserif4math-sf.fd
 %% Serif4Math for lua-unicode-math: NFSS font definitions, script size (ssty=1).
-%% Used by lum-serif4math.sty. Licence: LaTeX Project Public License 1.3c.
-\ProvidesFile{tuserif4math-sf.fd}[2026/12/22 v1.0 Serif4Math script size for lua-unicode-math]
+%% Used by lum-serif4math.sty.
+%% Copyright 2026 Vincent Jalby
+%% This work may be distributed and/or modified under the conditions of the
+%% LaTeX Project Public License, version 1.3c:
+%% https://www.latex-project.org/lppl/lppl-1-3c/
+%% It has the LPPL maintenance status "maintained".
+%% The Current Maintainer of this work is Vincent Jalby.
+\ProvidesFile{tuserif4math-sf.fd}[2026/12/23 v0.9 Serif4Math script size for lua-unicode-math]
 \DeclareFontFamily{TU}{serif4math-sf}{}
 \DeclareFontShape{TU}{serif4math-sf}{m}{n}%
   {<-> \UnicodeFontFile{Serif4Math-Regular}{mode=base;script=math;language=dflt;ssty=1;}}{}

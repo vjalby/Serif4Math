@@ -252,10 +252,10 @@ The font is built from STIX Two Math 2.13 and Source Serif 4 (4.005) with a Pyth
 
 | File | Command |
 |---|---|
-| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 1.0` |
-| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 1.0 bold` |
+| `fonts/Serif4Math-Regular.otf` | `python3 build/build.py 0.9` |
+| `fonts/Serif4Math-Bold.otf` | `python3 build/build.py 0.9 bold` |
 
-The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 1.0") and the CFF. The second argument, `bold`, selects the bold weight.
+The first argument is the version number. It goes into `head.fontRevision`, name ID 5 ("Version 0.9") and the CFF. The second argument, `bold`, selects the bold weight.
 
 ### Requirements
 
@@ -304,8 +304,8 @@ The source fonts are not part of the repository. Put them in `build/sources/`:
 ### Building
 
 ```sh
-python3 build/build.py 1.0          # Regular
-python3 build/build.py 1.0 bold     # Bold
+python3 build/build.py 0.9          # Regular
+python3 build/build.py 0.9 bold     # Bold
 ```
 
 Each build takes about fifteen seconds. It writes the font to `fonts/` and a report to `build/out/build-report-<Style>.json`. The report lists the replaced code points, the modified MATH constants, the italic corrections and the MathKern values.
